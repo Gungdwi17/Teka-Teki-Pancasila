@@ -5,537 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Petualangan Teka-Teki — Quiz Platformer</title>
   <!-- Google Fonts: Press Start 2P & Plus Jakarta Sans -->
+   <link rel="stylesheet" href="style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --cream: #FDF6E3;
-      --cream-dark: #F3E5C2;
-      --brown-dark: #302018;
-      --brown-mid: #5C3D2E;
-      --gold: #F1C40F;
-      --gold-dark: #C89828;
-      --red-btn: #E74C3C;
-      --red-dark: #96281B;
-      --green-btn: #2ECC71;
-      --green-dark: #1E8449;
-      --blue-btn: #3498DB;
-      --blue-dark: #21618C;
-    }
-
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background-color: #1A1A2E;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      color: var(--brown-dark);
-      touch-action: manipulation;
-    }
-
-    .font-pixel {
-      font-family: 'Press Start 2P', monospace;
-      line-height: 1.5;
-    }
-
-    /* Fullscreen Game Container */
-    #game-wrapper {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-    }
-
-    canvas#gameCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-    }
-
-    /* RPG Double Border Panel */
-    .rpg-panel {
-      background-color: var(--cream);
-      border: 4px solid var(--brown-dark);
-      box-shadow:
-        inset 0 0 0 4px var(--cream-dark),
-        inset 0 0 0 6px var(--brown-mid),
-        0 10px 25px rgba(0, 0, 0, 0.55);
-      border-radius: 12px;
-    }
-
-    /* 3D Retro Arcade Buttons */
-    .retro-btn {
-      font-family: 'Press Start 2P', monospace;
-      border: 3px solid var(--brown-dark);
-      border-radius: 10px;
-      cursor: pointer;
-      transition: transform 0.08s ease, filter 0.1s ease;
-      position: relative;
-      text-align: center;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-    .retro-btn:hover:not(:disabled) {
-      filter: brightness(1.06);
-      transform: translateY(-2px);
-    }
-    .retro-btn:active:not(:disabled) {
-      transform: translateY(3px);
-    }
-    .retro-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-gold {
-      background: linear-gradient(180deg, #F7DC6F 0%, #F1C40F 100%);
-      color: var(--brown-dark);
-      box-shadow: 0 5px 0 var(--gold-dark), 0 8px 14px rgba(0,0,0,0.35);
-    }
-    .btn-gold:active:not(:disabled) {
-      box-shadow: 0 2px 0 var(--gold-dark);
-    }
-
-    .btn-red {
-      background: linear-gradient(180deg, #EC7063 0%, #E74C3C 100%);
-      color: #FFF;
-      text-shadow: 2px 2px 0 var(--brown-dark);
-      box-shadow: 0 5px 0 var(--red-dark), 0 8px 14px rgba(0,0,0,0.35);
-    }
-    .btn-red:active:not(:disabled) {
-      box-shadow: 0 2px 0 var(--red-dark);
-    }
-
-    .btn-green {
-      background: linear-gradient(180deg, #58D68D 0%, #2ECC71 100%);
-      color: #FFF;
-      text-shadow: 2px 2px 0 var(--brown-dark);
-      box-shadow: 0 5px 0 var(--green-dark), 0 8px 14px rgba(0,0,0,0.35);
-    }
-    .btn-green:active:not(:disabled) {
-      box-shadow: 0 2px 0 var(--green-dark);
-    }
-
-    .btn-blue {
-      background: linear-gradient(180deg, #5DADE2 0%, #3498DB 100%);
-      color: #FFF;
-      text-shadow: 2px 2px 0 var(--brown-dark);
-      box-shadow: 0 5px 0 var(--blue-dark), 0 8px 14px rgba(0,0,0,0.35);
-    }
-    .btn-blue:active:not(:disabled) {
-      box-shadow: 0 2px 0 var(--blue-dark);
-    }
-
-    .btn-cream {
-      background: linear-gradient(180deg, #FFFFFF 0%, #F3E5C2 100%);
-      color: var(--brown-dark);
-      box-shadow: 0 5px 0 #B7A47A, 0 6px 12px rgba(0,0,0,0.25);
-    }
-
-    /* Overlay Screens */
-    .screen-overlay {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-      z-index: 20;
-      overflow-y: auto;
-    }
-
-    .dim-backdrop {
-      background: rgba(15, 12, 24, 0.68);
-      backdrop-filter: blur(2px);
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* Start Screen Title Shadow */
-    .game-title {
-      font-family: 'Press Start 2P', monospace;
-      color: #F1C40F;
-      text-shadow:
-        4px 4px 0 #302018,
-        -2px -2px 0 #302018,
-        2px -2px 0 #302018,
-        -2px 2px 0 #302018,
-        0 8px 0 #A83020;
-      letter-spacing: 1px;
-    }
-
-    /* HUD Bar - Desktop & Tablet (>= 641px) */
-    #hud-bar {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: flex-start;
-      gap: 10px;
-      z-index: 15;
-      pointer-events: none;
-    }
-    #hud-bar > * {
-      pointer-events: auto;
-    }
-    #hud-left { justify-self: start; }
-    #hud-center { justify-self: center; }
-    #hud-right { justify-self: end; display: flex; align-items: center; gap: 8px; }
-
-    .hud-pill {
-      background: rgba(48, 32, 24, 0.88);
-      border: 3px solid #FDF6E3;
-      border-radius: 12px;
-      padding: 8px 12px;
-      color: #FDF6E3;
-      box-shadow: 0 4px 0 rgba(0,0,0,0.4);
-    }
-
-    /* Enlarged Hearts (38px) */
-    .heart-icon {
-      width: 38px;
-      height: 38px;
-      display: inline-block;
-      transition: transform 0.25s ease, opacity 0.25s ease;
-      filter: drop-shadow(0 3px 0 #1a0f0a);
-    }
-    .heart-lost {
-      opacity: 0.28;
-      transform: scale(0.85);
-      filter: grayscale(100%);
-    }
-    @keyframes pulseDanger {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.18); }
-    }
-    .heart-danger {
-      animation: pulseDanger 0.7s infinite ease-in-out;
-    }
-
-    /* Enlarged Progress Boxes (34px) */
-    .prog-box {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: 3px solid #302018;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 13px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 3px 0 #1f140e;
-      transition: all 0.25s ease;
-    }
-    .prog-pending {
-      background: #4A4E69;
-      color: #9A9EB8;
-    }
-    .prog-active {
-      background: #F1C40F;
-      color: #302018;
-      animation: sparkleBox 1.1s infinite alternate;
-    }
-    .prog-done {
-      background: #2ECC71;
-      color: #FFF;
-      text-shadow: 1px 1px 0 #145A32;
-    }
-    .prog-failed {
-      background: #E74C3C;
-      color: #FFF;
-      text-shadow: 1px 1px 0 #78281F;
-    }
-    @keyframes sparkleBox {
-      from { transform: translateY(0) scale(1); box-shadow: 0 0 6px #F1C40F; }
-      to { transform: translateY(-2px) scale(1.08); box-shadow: 0 0 14px #FFF176; }
-    }
-
-    /* Quiz Modal & Shake Animation */
-    @keyframes cardShake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-10px); }
-      40% { transform: translateX(10px); }
-      60% { transform: translateX(-8px); }
-      80% { transform: translateX(8px); }
-    }
-    .shake-card {
-      animation: cardShake 0.45s ease;
-    }
-
-    .quiz-option-btn {
-      width: 100%;
-      text-align: left;
-      padding: 14px 16px;
-      background: #FFFFFF;
-      border: 3px solid var(--brown-dark);
-      border-radius: 12px;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--brown-dark);
-      box-shadow: 0 4px 0 #C9B79C;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      transition: transform 0.08s ease, background-color 0.15s ease;
-    }
-    .quiz-option-btn:hover:not(:disabled) {
-      background: #FFF9E6;
-      transform: translateY(-2px);
-    }
-    .quiz-option-btn:active:not(:disabled) {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #C9B79C;
-    }
-    .quiz-option-btn.opt-correct {
-      background: #2ECC71 !important;
-      color: #FFFFFF !important;
-      border-color: #145A32 !important;
-      box-shadow: 0 4px 0 #145A32 !important;
-    }
-    .quiz-option-btn.opt-wrong {
-      background: #E74C3C !important;
-      color: #FFFFFF !important;
-      border-color: #78281F !important;
-      box-shadow: 0 4px 0 #78281F !important;
-    }
-
-    .opt-badge {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 12px;
-      background: var(--gold);
-      color: var(--brown-dark);
-      border: 2px solid var(--brown-dark);
-      border-radius: 6px;
-      padding: 6px 8px;
-      flex-shrink: 0;
-    }
-
-    /* Timer Blink */
-    @keyframes timerUrgent {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.55; transform: scale(1.08); }
-    }
-    .timer-urgent {
-      animation: timerUrgent 0.5s infinite;
-      color: #E74C3C !important;
-    }
-
-    /* Touch Controls */
-    #touch-controls {
-      position: absolute;
-      bottom: max(14px, env(safe-area-inset-bottom));
-      left: max(14px, env(safe-area-inset-left));
-      right: max(14px, env(safe-area-inset-right));
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      z-index: 16;
-      pointer-events: none;
-    }
-    .touch-pad {
-      display: flex;
-      gap: 12px;
-      pointer-events: auto;
-    }
-    .touch-btn {
-      width: clamp(56px, 14vw, 68px);
-      height: clamp(56px, 14vw, 68px);
-      border-radius: 16px;
-      background: rgba(253, 246, 227, 0.62);
-      border: 3px solid rgba(48, 32, 24, 0.85);
-      color: #302018;
-      font-family: 'Press Start 2P', monospace;
-      font-size: clamp(15px, 3.8vw, 18px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 0 rgba(48, 32, 24, 0.65);
-      backdrop-filter: blur(2px);
-      touch-action: manipulation;
-    }
-    .touch-btn:active, .touch-btn.pressed {
-      background: rgba(241, 196, 15, 0.88);
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 rgba(48, 32, 24, 0.65);
-    }
-    .touch-jump {
-      width: auto;
-      padding: 0 clamp(16px, 4vw, 24px);
-      font-size: clamp(11px, 3vw, 13px);
-    }
-
-    /* Responsive Grids for Start, Shop, Level, Editor & Quiz */
-    .start-menu-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-    .shop-grid {
-      overflow-y: auto;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 12px;
-      padding-right: 4px;
-    }
-    .level-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-    }
-    .quiz-options-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-    .editor-opt-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    /* Toast Notification */
-    #toast-box {
-      position: absolute;
-      top: 76px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #302018;
-      color: #F1C40F;
-      border: 3px solid #FDF6E3;
-      border-radius: 10px;
-      padding: 8px 16px;
-      font-family: 'Press Start 2P', monospace;
-      font-size: clamp(9px, 2.5vw, 11px);
-      z-index: 40;
-      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45);
-      pointer-events: none;
-      text-align: center;
-      max-width: 90vw;
-    }
-
-    /* Responsive Adjustments for Mobile & Small Screens */
-    @media (max-width: 640px) {
-      #hud-bar {
-        grid-template-columns: 1fr auto;
-        grid-template-areas:
-          "left right"
-          "center center";
-        gap: 6px;
-        padding: max(8px, env(safe-area-inset-top)) 10px 6px 10px;
-      }
-      #hud-left { grid-area: left; }
-      #hud-right { grid-area: right; gap: 6px; }
-      #hud-center { grid-area: center; width: 100%; }
-
-      .hud-pill {
-        padding: 5px 8px;
-        border-width: 2px;
-        border-radius: 10px;
-      }
-      .heart-icon {
-        width: 26px;
-        height: 26px;
-      }
-      .prog-box {
-        width: 28px;
-        height: 28px;
-        font-size: 11px;
-        border-width: 2px;
-      }
-      .start-menu-grid {
-        grid-template-columns: 1fr;
-        gap: 8px;
-      }
-      .shop-grid {
-        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-        gap: 10px;
-      }
-      .level-grid {
-        grid-template-columns: 1fr;
-        gap: 10px;
-      }
-    }
-
-    @media (max-width: 520px) {
-      .quiz-options-grid {
-        grid-template-columns: 1fr;
-        gap: 9px;
-      }
-      .editor-opt-grid {
-        grid-template-columns: 1fr;
-      }
-      .quiz-option-btn {
-        padding: 11px 12px;
-        font-size: 14px;
-      }
-    }
-
-    /* Compact Landscape Mode on Mobile */
-    @media (max-height: 460px) and (orientation: landscape) {
-      .hud-pill { padding: 4px 8px; }
-      .heart-icon { width: 24px; height: 24px; }
-      .prog-box { width: 24px; height: 24px; font-size: 10px; }
-      .touch-btn { width: 52px; height: 52px; font-size: 14px; }
-      .touch-jump { padding: 0 16px; font-size: 11px; }
-      #quiz-card { padding: 14px !important; max-height: 92dvh; overflow-y: auto; }
-      .quiz-options-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-      .quiz-option-btn { padding: 8px 10px; font-size: 13px; }
-    }
   </style>
 </head>
 <body>
   <div id="game-wrapper">
-    <!-- Main Pixel Canvas -->
     <canvas id="gameCanvas"></canvas>
-
-    <!-- Toast Notification -->
     <div id="toast-box" class="hidden">Notifikasi</div>
 
     <!-- IN-GAME HUD -->
     <div id="hud-bar" class="hidden">
-      <!-- Top-Left: Enlarged Hearts + Player Name + Level -->
       <div id="hud-left" class="hud-pill" style="display:flex; flex-direction:column; gap:4px;">
         <div id="hud-hearts" style="display:flex; align-items:center; gap:5px;"></div>
         <div style="display:flex; align-items:center; gap:8px; font-size:clamp(9px, 2.3vw, 11px);" class="font-pixel">
           <span id="hud-player-name" style="color:#F1C40F; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">PLAYER 1</span>
-          <span style="background:#E74C3C; padding:2px 6px; border-radius:4px; border:1px solid #FFF;" id="hud-level-badge">LV. 1</span>
+          <span style="background:#E74C3C; padding:2px 6px; border-radius:4px; border:1px solid #FFF;" id="hud-level-badge">CH. 1</span>
         </div>
       </div>
 
-      <!-- Top-Center: Enlarged Progress Icons -->
       <div id="hud-center" class="hud-pill" style="display:flex; flex-direction:column; align-items:center; gap:4px;">
-        <span class="font-pixel" style="font-size:8px; color:#F3E5C2; letter-spacing:1px;">PROGRES SOAL</span>
+        <span class="font-pixel" style="font-size:8px; color:#F3E5C2; letter-spacing:1px;">PROGRES SEGEL</span>
         <div id="hud-progress" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center;"></div>
       </div>
 
-      <!-- Top-Right: Coin Balance + Sound + Pause -->
       <div id="hud-right">
         <div class="hud-pill font-pixel" style="display:flex; align-items:center; gap:6px; font-size:clamp(10px, 2.6vw, 13px);">
-          <span style="display:inline-block; width:16px; height:16px; background:#F1C40F; border:2px solid #302018; border-radius:50%; box-shadow:inset -2px -2px 0 #C89828; flex-shrink:0;"></span>
+          <span style="display:inline-block; width:16px; height:16px; background:#F1C40F; border:2px solid #302018; border-radius:50%; flex-shrink:0;"></span>
           <span id="hud-coins">00000</span>
         </div>
         <button id="btn-sound-hud" class="retro-btn btn-cream" style="padding:8px 10px; font-size:13px;" title="Suara">🔊</button>
@@ -543,7 +42,7 @@
       </div>
     </div>
 
-    <!-- MOBILE / TOUCH VIRTUAL CONTROLS -->
+    <!-- MOBILE / TOUCH CONTROLS -->
     <div id="touch-controls" class="hidden">
       <div class="touch-pad">
         <button id="touch-left" class="touch-btn" aria-label="Kiri">◀</button>
@@ -554,9 +53,9 @@
       </div>
     </div>
 
-    <!-- ==================== 1. START SCREEN ==================== -->
+    <!-- 1. START SCREEN -->
     <div id="screen-start" class="screen-overlay">
-      <div class="rpg-panel" style="max-width:580px; width:100%; max-height:92dvh; overflow-y:auto; padding:clamp(18px, 4vw, 28px) clamp(16px, 4vw, 24px); text-align:center;">
+      <div class="rpg-panel" style="max-width:580px; width:100%; max-height:92dvh; overflow-y:auto; padding:clamp(18px, 4vw, 26px); text-align:center;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <span class="font-pixel" style="font-size:10px; background:#302018; color:#F1C40F; padding:5px 10px; border-radius:6px;">QUIZ PLATFORMER</span>
           <div style="display:flex; align-items:center; gap:10px;">
@@ -565,36 +64,37 @@
           </div>
         </div>
 
-        <h1 class="game-title" style="font-size:clamp(18px, 4.5vw, 30px); margin:10px 0 16px;">
+        <h1 class="game-title" style="font-size:clamp(18px, 4.5vw, 28px); margin:10px 0 16px;">
           PETUALANGAN<br>TEKA-TEKI
         </h1>
 
-        <!-- Active Character & Theme Mini Preview -->
-        <div style="display:flex; align-items:center; justify-content:center; gap:12px; background:#F3E5C2; border:3px solid #302018; border-radius:10px; padding:10px; margin-bottom:16px;">
-          <canvas id="preview-char-start" width="56" height="56" style="background:#5C94FC; border:2px solid #302018; border-radius:8px; flex-shrink:0;"></canvas>
-          <div style="text-align:left; min-width:0;">
-            <div class="font-pixel" style="font-size:9px; color:#5C3D2E;">KARAKTER AKTIF:</div>
-            <div id="start-active-char" style="font-weight:800; font-size:clamp(13px, 3.5vw, 15px); margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Petualang Topi Merah</div>
-            <div class="font-pixel" style="font-size:9px; color:#1E8449;">TEMA: <span id="start-active-theme">Lembah Cerah</span></div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#F3E5C2; border:3px solid #302018; border-radius:10px; padding:10px; margin-bottom:14px;">
+          <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+            <canvas id="preview-char-start" width="56" height="56" style="background:#5C94FC; border:2px solid #302018; border-radius:8px; flex-shrink:0;"></canvas>
+            <div style="text-align:left; min-width:0;">
+              <div class="font-pixel" style="font-size:9px; color:#5C3D2E;">KARAKTER AKTIF:</div>
+              <div id="start-active-char" style="font-weight:800; font-size:clamp(13px, 3.5vw, 15px); margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Mahasiswa Almamater</div>
+              <div class="font-pixel" style="font-size:9px; color:#1E8449;">TEMA: <span id="start-active-theme">Lembah Cerah</span></div>
+            </div>
           </div>
+          <button id="btn-quick-swap-default" type="button" class="retro-btn btn-blue" style="padding:8px 10px; font-size:9px; flex-shrink:0;">
+            ⇄ GANTI<br>GENDER
+          </button>
         </div>
 
-        <!-- Player Name Input -->
-        <div style="margin-bottom:16px; text-align:left;">
-          <label for="input-player-name" class="font-pixel" style="display:block; font-size:10px; margin-bottom:8px; color:#302018;">MASUKKAN NAMAMU:</label>
-          <input id="input-player-name" type="text" maxlength="14" placeholder="Contoh: Budi Petualang"
-            style="width:100%; padding:12px 14px; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:16px; border:3px solid #302018; border-radius:10px; background:#FFF; color:#302018; outline:none;" />
+        <div style="margin-bottom:14px; text-align:left;">
+          <label for="input-player-name" class="font-pixel" style="display:block; font-size:10px; margin-bottom:8px; color:#302018;">MASUKKAN NAMAMU (WAJIB):</label>
+          <input id="input-player-name" type="text" maxlength="16" placeholder="Ketik namamu di sini..."
+            style="width:100%; padding:11px 14px; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:15px; border:3px solid #302018; border-radius:10px; background:#FFF; color:#302018; outline:none;" />
         </div>
 
-        <!-- Primary Start Button -->
-        <button id="btn-start-game" class="retro-btn btn-red" style="width:100%; padding:15px; font-size:clamp(13px, 3.5vw, 16px); margin-bottom:12px;">
+        <button id="btn-start-game" class="retro-btn btn-red" style="width:100%; padding:14px; font-size:clamp(13px, 3.5vw, 15px); margin-bottom:12px;">
           ▶ MULAI MAIN
         </button>
 
-        <!-- Secondary Menu Buttons -->
         <div class="start-menu-grid">
           <button id="btn-open-levels" class="retro-btn btn-gold" style="padding:12px 8px; font-size:10px;">
-            🗺️ PILIH LEVEL
+            🗺️ PILIH CHAPTER
           </button>
           <button id="btn-open-shop" class="retro-btn btn-green" style="padding:12px 8px; font-size:10px;">
             🛒 TOKO & KOLEKSI
@@ -604,13 +104,13 @@
           </button>
         </div>
 
-        <p style="margin:14px 0 0; font-size:12px; font-weight:600; color:#5C3D2E;">
-          Kontrol: <b>A / D</b> atau <b>Panah</b> untuk jalan, <b>W / Spasi</b> lompat. Hindari musuh & jawab soal dalam <b>15 detik</b>!
+        <p style="margin:12px 0 0; font-size:12px; font-weight:600; color:#5C3D2E;">
+          Kontrol: <b>A / D</b> atau <b>Panah</b> berjalan, <b>W / Spasi</b> lompat. Jawab soal dalam <b>15 detik</b>!
         </p>
       </div>
     </div>
 
-    <!-- ==================== 2. SHOP & COLLECTION MODAL ==================== -->
+    <!-- 2. SHOP & COLLECTION MODAL -->
     <div id="screen-shop" class="screen-overlay dim-backdrop hidden">
       <div class="rpg-panel" style="max-width:760px; width:100%; max-height:90dvh; display:flex; flex-direction:column; padding:clamp(14px, 3vw, 20px);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:3px solid #302018; padding-bottom:12px; margin-bottom:12px;">
@@ -623,44 +123,47 @@
           </div>
         </div>
 
-        <!-- Shop Tabs -->
         <div style="display:flex; gap:8px; margin-bottom:12px;">
-          <button id="tab-shop-chars" class="retro-btn btn-gold" style="flex:1; padding:10px 6px; font-size:clamp(9px, 2.5vw, 11px);">👤 KARAKTER (5)</button>
+          <button id="tab-shop-chars" class="retro-btn btn-gold" style="flex:1; padding:10px 6px; font-size:clamp(9px, 2.5vw, 11px);">👤 KARAKTER (3)</button>
           <button id="tab-shop-themes" class="retro-btn btn-cream" style="flex:1; padding:10px 6px; font-size:clamp(9px, 2.5vw, 11px);">🌄 TEMA & LATAR (4)</button>
         </div>
 
-        <!-- Shop Items Container -->
-        <div id="shop-items-grid" class="rpg-scroll shop-grid"></div>
+        <div id="shop-items-grid" class="shop-grid"></div>
       </div>
     </div>
 
-    <!-- ==================== 3. LEVEL SELECT MODAL ==================== -->
+    <!-- 3. LEVEL SELECT MODAL -->
     <div id="screen-levels" class="screen-overlay dim-backdrop hidden">
-      <div class="rpg-panel" style="max-width:640px; width:100%; max-height:90dvh; overflow-y:auto; padding:clamp(16px, 3.5vw, 22px);">
+      <div class="rpg-panel" style="max-width:680px; width:100%; max-height:90dvh; overflow-y:auto; padding:clamp(16px, 3.5vw, 22px);">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #302018; padding-bottom:12px; margin-bottom:16px;">
-          <h2 class="font-pixel" style="font-size:clamp(13px, 3.5vw, 16px); margin:0;">🗺️ PILIH LEVEL</h2>
+          <h2 class="font-pixel" style="font-size:clamp(13px, 3.5vw, 16px); margin:0;">🗺️ PILIH CHAPTER</h2>
           <button id="btn-close-levels" class="retro-btn btn-red" style="padding:8px 10px; font-size:10px;">✕ TUTUP</button>
         </div>
         <div id="level-list-grid" class="level-grid"></div>
       </div>
     </div>
 
-    <!-- ==================== 4. QUESTION EDITOR MODAL ==================== -->
+    <!-- 4. PER-CHAPTER QUESTION EDITOR MODAL -->
     <div id="screen-editor" class="screen-overlay dim-backdrop hidden">
-      <div class="rpg-panel" style="max-width:760px; width:100%; max-height:90dvh; display:flex; flex-direction:column; padding:clamp(14px, 3vw, 20px);">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:3px solid #302018; padding-bottom:12px; margin-bottom:12px;">
-          <h2 class="font-pixel" style="font-size:clamp(12px, 3.2vw, 15px); margin:0;">📝 ATUR BANK SOAL</h2>
+      <div class="rpg-panel" style="max-width:780px; width:100%; max-height:90dvh; display:flex; flex-direction:column; padding:clamp(14px, 3vw, 20px);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:3px solid #302018; padding-bottom:12px; margin-bottom:10px;">
+          <h2 class="font-pixel" style="font-size:clamp(12px, 3.2vw, 15px); margin:0;">📝 ATUR SOAL PER CHAPTER</h2>
           <div style="display:flex; gap:8px;">
-            <button id="btn-reset-questions" class="retro-btn btn-cream" style="padding:8px 10px; font-size:9px;">↺ RESET DEFAULT</button>
+            <button id="btn-reset-questions" class="retro-btn btn-cream" style="padding:8px 10px; font-size:9px;">↺ RESET CHAPTER</button>
             <button id="btn-close-editor" class="retro-btn btn-red" style="padding:8px 10px; font-size:10px;">✕ TUTUP</button>
           </div>
         </div>
 
-        <!-- Add / Edit Form -->
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <button type="button" id="tab-ed-ch-0" class="retro-btn btn-gold" style="flex:1; padding:9px 6px; font-size:10px;">CHAPTER 1</button>
+          <button type="button" id="tab-ed-ch-1" class="retro-btn btn-cream" style="flex:1; padding:9px 6px; font-size:10px;">CHAPTER 2</button>
+          <button type="button" id="tab-ed-ch-2" class="retro-btn btn-cream" style="flex:1; padding:9px 6px; font-size:10px;">CHAPTER 3</button>
+        </div>
+
         <form id="question-form" style="background:#F3E5C2; border:3px solid #302018; border-radius:10px; padding:12px; margin-bottom:12px;">
           <input type="hidden" id="edit-q-index" value="-1" />
           <div style="margin-bottom:8px;">
-            <label class="font-pixel" style="font-size:9px; display:block; margin-bottom:4px;">PERTANYAAN:</label>
+            <label id="editor-chapter-label" class="font-pixel" style="font-size:9px; display:block; margin-bottom:4px;">PERTANYAAN UNTUK CHAPTER 1:</label>
             <input id="q-text" type="text" required placeholder="Tulis teks soal teka-teki di sini..."
               style="width:100%; padding:9px 10px; border:2px solid #302018; border-radius:8px; font-family:'Plus Jakarta Sans',sans-serif; font-weight:600; font-size:14px;" />
           </div>
@@ -687,62 +190,54 @@
           </div>
         </form>
 
-        <!-- Saved Questions List -->
-        <div id="editor-q-list" class="rpg-scroll" style="overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding-right:4px;"></div>
+        <div id="editor-q-list" style="overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding-right:4px;"></div>
       </div>
     </div>
 
-    <!-- ==================== 5. QUIZ CHALLENGE MODAL (15s TIMER) ==================== -->
+    <!-- 5. QUIZ CHALLENGE MODAL (15s TIMER) -->
     <div id="modal-quiz" class="screen-overlay dim-backdrop hidden">
       <div id="quiz-card" class="rpg-panel" style="max-width:620px; width:100%; max-height:92dvh; overflow-y:auto; padding:clamp(14px, 3.5vw, 22px);">
-        <!-- Header: Challenge Badge + 15s Timer -->
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
           <span id="quiz-badge" class="font-pixel" style="background:#302018; color:#F1C40F; padding:6px 10px; border-radius:8px; font-size:clamp(9px, 2.5vw, 11px);">
-            TANTANGAN #1
+            SEGEL PENGETAHUAN #1
           </span>
           <div id="quiz-timer-label" class="font-pixel" style="font-size:clamp(12px, 3.2vw, 14px); color:#1E8449; display:flex; align-items:center; gap:6px;">
             ⏱️ <span id="quiz-timer-text">15s</span>
           </div>
         </div>
 
-        <!-- 15-Second Shrinking Progress Bar -->
         <div style="width:100%; height:12px; background:#D5C5A3; border:3px solid #302018; border-radius:8px; overflow:hidden; margin-bottom:14px;">
           <div id="quiz-timer-bar" style="width:100%; height:100%; background:#2ECC71; transition:width 0.1s linear, background-color 0.2s ease;"></div>
         </div>
 
-        <!-- Question Body -->
-        <div style="background:#FFFFFF; border:3px solid #302018; border-radius:12px; padding:clamp(12px, 3vw, 18px); margin-bottom:14px; box-shadow:inset 0 3px 0 #EFE6D5;">
+        <div style="background:#FFFFFF; border:3px solid #302018; border-radius:12px; padding:clamp(12px, 3vw, 18px); margin-bottom:14px;">
           <p id="quiz-question-text" style="margin:0; font-size:clamp(15px, 3.8vw, 18px); font-weight:700; line-height:1.45; color:#302018;">
             Pertanyaan muncul di sini...
           </p>
         </div>
 
-        <!-- Responsive Options Grid (2 cols desktop, 1 col mobile <= 520px) -->
         <div id="quiz-options-grid" class="quiz-options-grid"></div>
-
-        <!-- Feedback Banner -->
         <div id="quiz-feedback" class="font-pixel hidden" style="margin-top:12px; text-align:center; padding:10px; border-radius:8px; font-size:clamp(9px, 2.5vw, 11px);"></div>
       </div>
     </div>
 
-    <!-- ==================== 6. PAUSE MODAL ==================== -->
+    <!-- 6. PAUSE MODAL -->
     <div id="modal-pause" class="screen-overlay dim-backdrop hidden">
       <div class="rpg-panel" style="max-width:400px; width:100%; padding:24px; text-align:center;">
         <h2 class="font-pixel" style="font-size:clamp(15px, 4vw, 18px); margin:0 0 18px;">PERMAINAN DIJEDA</h2>
         <div style="display:flex; flex-direction:column; gap:12px;">
           <button id="btn-resume" class="retro-btn btn-green" style="padding:14px; font-size:12px;">▶ LANJUT MAIN</button>
-          <button id="btn-restart-level" class="retro-btn btn-gold" style="padding:14px; font-size:12px;">↺ ULANGI LEVEL</button>
+          <button id="btn-restart-level" class="retro-btn btn-gold" style="padding:14px; font-size:12px;">↺ ULANGI CHAPTER</button>
           <button id="btn-quit-menu" class="retro-btn btn-red" style="padding:14px; font-size:12px;">🏠 KE MENU UTAMA</button>
         </div>
       </div>
     </div>
 
-    <!-- ==================== 7. LEVEL CLEAR / GAME OVER / TRUE ENDING MODAL ==================== -->
+    <!-- 7. LEVEL CLEAR / GAME OVER / TRUE ENDING MODAL -->
     <div id="modal-result" class="screen-overlay dim-backdrop hidden">
       <div class="rpg-panel" style="max-width:600px; width:100%; max-height:92dvh; overflow-y:auto; padding:clamp(16px, 3.5vw, 24px); text-align:center;">
-        <h2 id="result-title" class="font-pixel" style="font-size:clamp(15px, 4vw, 20px); margin:0 0 12px; color:#1E8449;">LEVEL SELESAI!</h2>
+        <h2 id="result-title" class="font-pixel" style="font-size:clamp(14px, 3.8vw, 19px); margin:0 0 12px; color:#1E8449;">CHAPTER SELESAI!</h2>
 
-        <!-- Ending Illustration / Certificate Box -->
         <div id="ending-certificate" class="hidden" style="background:linear-gradient(180deg,#FFFDF7 0%,#F7E8C4 100%); border:4px double #302018; border-radius:12px; padding:14px; margin-bottom:14px;">
           <div class="font-pixel" style="font-size:10px; color:#A83020; margin-bottom:8px;">★ SERTIFIKAT KELULUSAN ★</div>
           <canvas id="ending-art-canvas" width="260" height="96" style="max-width:100%; height:auto; border:3px solid #302018; border-radius:8px; background:#1A1A2E; margin-bottom:10px;"></canvas>
@@ -757,7 +252,6 @@
           Hebat! Kamu berhasil menaklukkan semua rintangan!
         </p>
 
-        <!-- Stats Summary -->
         <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; background:#F3E5C2; border:3px solid #302018; border-radius:10px; padding:10px; margin-bottom:16px;">
           <div>
             <div class="font-pixel" style="font-size:8px; color:#5C3D2E;">SKOR</div>
@@ -773,14 +267,40 @@
           </div>
         </div>
 
-        <div id="result-buttons" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;"></div>
+        <div id="result-buttons" style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;"></div>
+      </div>
+    </div>
+
+    <!-- 8. CHAPTER STORY & BOSS DIALOGUE MODAL (RPG TYPEWRITER) -->
+    <div id="modal-story" class="screen-overlay hidden">
+      <div id="rpg-dialogue-box" class="rpg-dialogue-window">
+        <div id="story-speaker-badge" class="rpg-speaker-tag">📜 NARATOR — CHAPTER 1</div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-left:2px;">
+          <span id="story-title" class="font-pixel" style="font-size:clamp(10px, 2.6vw, 12px); color:#F7DC6F;">Lembah Persatuan</span>
+          <span id="story-page-indicator" class="font-pixel" style="font-size:9px; color:#D5C5A3;">1 / 3</span>
+        </div>
+
+        <div class="rpg-dialogue-layout">
+          <div id="story-portrait" class="rpg-portrait-box">📜</div>
+          <div class="rpg-dialogue-text">
+            <span id="story-typed-text"></span><span class="rpg-cursor">▼</span>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; border-top:2px solid rgba(243,229,194,0.22); padding-top:10px;">
+          <span class="font-pixel" style="font-size:8px; color:#D5C5A3;">KLIK KOTAK / SPASI UNTUK LANJUT</span>
+          <button id="btn-story-continue" type="button" class="retro-btn btn-gold" style="padding:9px 14px; font-size:10px;">
+            LANJUT ▶
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
     /*************************************************************************
-     * 1. WEB AUDIO API SYNTHESIZER (16-BIT CHIPTUNE BGM & RETRO SFX)
+     * 1. WEB AUDIO API SYNTHESIZER
      *************************************************************************/
     class RetroAudio {
       constructor() {
@@ -792,13 +312,15 @@
       }
 
       init() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          this.ctx = new AudioCtx();
-        }
-        if (this.ctx.state === 'suspended') {
-          this.ctx.resume();
-        }
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (e) {}
       }
 
       toggleMute() {
@@ -812,117 +334,83 @@
         return this.muted;
       }
 
-      playTone(freq, duration, type = 'square', volume = 0.08, delay = 0) {
+      playTone(freq, duration, type = 'square', volume = 0.07, delay = 0) {
         if (this.muted) return;
         this.init();
-        const now = this.ctx.currentTime + delay;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(volume, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + duration);
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
       }
 
-      sfxClick() {
-        this.playTone(520, 0.06, 'square', 0.07);
-        this.playTone(780, 0.08, 'square', 0.07, 0.05);
-      }
-
+      sfxClick() { this.playTone(520, 0.06, 'square', 0.06); this.playTone(780, 0.08, 'square', 0.06, 0.05); }
       sfxJump() {
         if (this.muted) return;
         this.init();
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(190, now);
-        osc.frequency.exponentialRampToValueAtTime(560, now + 0.16);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.17);
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.exponentialRampToValueAtTime(560, now + 0.16);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } catch (e) {}
       }
-
       sfxEnemyBounce() {
-        // Playful rubbery bounce sound when knocked back by non-lethal enemy
-        this.playTone(240, 0.08, 'triangle', 0.14, 0);
-        this.playTone(360, 0.09, 'triangle', 0.14, 0.07);
-        this.playTone(200, 0.12, 'triangle', 0.12, 0.15);
+        this.playTone(240, 0.08, 'triangle', 0.12, 0);
+        this.playTone(360, 0.09, 'triangle', 0.12, 0.07);
+        this.playTone(200, 0.12, 'triangle', 0.10, 0.15);
       }
-
-      sfxBlockHit() {
-        this.playTone(330, 0.07, 'square', 0.09, 0);
-        this.playTone(660, 0.12, 'square', 0.09, 0.06);
-      }
-
+      sfxBlockHit() { this.playTone(330, 0.07, 'square', 0.08, 0); this.playTone(660, 0.12, 'square', 0.08, 0.06); }
       sfxCorrect() {
-        // Coin chime + bright arpeggio
-        this.playTone(987.77, 0.09, 'square', 0.09, 0);
-        this.playTone(1318.51, 0.25, 'square', 0.1, 0.09);
-        this.playTone(1567.98, 0.28, 'triangle', 0.1, 0.18);
+        this.playTone(987.77, 0.09, 'square', 0.08, 0);
+        this.playTone(1318.51, 0.25, 'square', 0.09, 0.09);
+        this.playTone(1567.98, 0.28, 'triangle', 0.09, 0.18);
       }
-
-      sfxWrong() {
-        this.playTone(220, 0.16, 'sawtooth', 0.11, 0);
-        this.playTone(165, 0.28, 'sawtooth', 0.11, 0.15);
-      }
-
-      sfxTick() {
-        this.playTone(880, 0.04, 'square', 0.07, 0);
-      }
-
+      sfxWrong() { this.playTone(220, 0.16, 'sawtooth', 0.1, 0); this.playTone(165, 0.28, 'sawtooth', 0.1, 0.15); }
+      sfxTick() { this.playTone(880, 0.04, 'square', 0.06, 0); }
+      sfxTypeBeep(pitch = 620) { this.playTone(pitch, 0.03, 'square', 0.025, 0); }
       sfxBuy() {
-        // Ka-ching!
-        this.playTone(1046.5, 0.08, 'square', 0.09, 0);
-        this.playTone(1318.5, 0.08, 'square', 0.09, 0.08);
-        this.playTone(1568.0, 0.22, 'square', 0.1, 0.16);
+        this.playTone(1046.5, 0.08, 'square', 0.08, 0);
+        this.playTone(1318.5, 0.08, 'square', 0.08, 0.08);
+        this.playTone(1568.0, 0.22, 'square', 0.09, 0.16);
       }
-
       sfxFanfare() {
         const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
         const times = [0, 0.12, 0.24, 0.36, 0.54, 0.68];
-        notes.forEach((n, i) => this.playTone(n, 0.22, 'square', 0.09, times[i]));
+        notes.forEach((n, i) => this.playTone(n, 0.22, 'square', 0.08, times[i]));
       }
-
       sfxGameOver() {
         const notes = [392.0, 349.23, 329.63, 261.63];
-        notes.forEach((n, i) => this.playTone(n, 0.26, 'triangle', 0.11, i * 0.24));
+        notes.forEach((n, i) => this.playTone(n, 0.26, 'triangle', 0.1, i * 0.24));
       }
 
       startBGM() {
         if (this.muted || this.bgmTimer) return;
-        this.init();
-        // Cheerful 16-bit adventure melody loop
-        const melody = [
-          523, 0, 659, 784, 659, 0, 523, 392,
-          440, 0, 523, 659, 587, 0, 493, 0,
-          523, 0, 659, 784, 880, 784, 659, 523,
-          587, 659, 587, 493, 523, 0, 0, 0
-        ];
-        const bass = [
-          130, 130, 196, 196, 130, 130, 196, 196,
-          174, 174, 220, 220, 196, 196, 246, 246,
-          130, 130, 196, 196, 174, 174, 220, 220,
-          196, 196, 246, 246, 130, 196, 130, 0
-        ];
+        const melody = [523, 0, 659, 784, 659, 0, 523, 392, 440, 0, 523, 659, 587, 0, 493, 0];
         this.bgmTimer = setInterval(() => {
           if (this.muted) return;
-          const idx = this.bgmStep % melody.length;
-          if (melody[idx] > 0) {
-            this.playTone(melody[idx], 0.14, 'square', 0.025);
-          }
-          if (bass[idx] > 0) {
-            this.playTone(bass[idx], 0.16, 'triangle', 0.04);
-          }
+          const note = melody[this.bgmStep % melody.length];
+          if (note > 0) this.playTone(note, 0.14, 'square', 0.02);
           this.bgmStep++;
-        }, this.isUrgent ? 145 : 195);
+        }, this.isUrgent ? 150 : 210);
       }
 
       stopBGM() {
@@ -945,66 +433,43 @@
     const audio = new RetroAudio();
 
     /*************************************************************************
-     * 2. GAME CATALOG: CHARACTERS, THEMES, LEVELS & DEFAULT QUESTIONS
+     * 2. GAME CATALOG: CHARACTERS, THEMES, CHAPTERS & QUESTIONS
      *************************************************************************/
     const CHARACTERS = [
       {
-        id: 'adventurer',
-        name: 'Petualang Topi Merah',
-        desc: 'Pahlawan pemberani dengan topi merah legendaris.',
+        id: 'mahasiswa',
+        name: 'Mahasiswa Almamater',
+        desc: 'Mahasiswa dengan jas almamater biru royal ITB STIKOM Bali & kemeja putih.',
         price: 0,
-        hatColor: '#E74C3C',
-        shirtColor: '#E74C3C',
-        pantsColor: '#2980B9',
-        skinColor: '#FAD7A0',
-        accentColor: '#F1C40F'
+        gender: 'male',
+        almamater: true,
+        hairColor: '#231812',
+        blazerColor: '#0F52BA',
+        blazerDark: '#0A367D',
+        shirtColor: '#FFFFFF',
+        pantsColor: '#C2B29B',
+        skinColor: '#FAD7A0'
       },
       {
-        id: 'knight',
-        name: 'Ksatria Baja',
-        desc: 'Berzirah perak kokoh dengan jubah biru kerajaan.',
-        price: 150,
-        hatColor: '#BDC3C7',
-        shirtColor: '#95A5A6',
-        pantsColor: '#566573',
-        skinColor: '#FAD7A0',
-        accentColor: '#2980B9',
-        capeColor: '#2980B9'
+        id: 'mahasiswi',
+        name: 'Mahasiswi Almamater',
+        desc: 'Mahasiswi berambut panjang dengan jas almamater biru royal ITB STIKOM Bali.',
+        price: 0,
+        gender: 'female',
+        almamater: true,
+        hairColor: '#2C1B12',
+        blazerColor: '#0F52BA',
+        blazerDark: '#0A367D',
+        shirtColor: '#FFFFFF',
+        pantsColor: '#C2B29B',
+        skinColor: '#FAD7A0'
       },
       {
-        id: 'mage',
-        name: 'Penyihir Cilik',
-        desc: 'Topi runcing ungu dengan percikan sihir bintang.',
-        price: 300,
-        hatColor: '#8E44AD',
-        shirtColor: '#6C3483',
-        pantsColor: '#2C3E50',
-        skinColor: '#FDEBD0',
-        accentColor: '#F4D03F',
-        sparkle: true
-      },
-      {
-        id: 'ninja',
-        name: 'Ninja Bayangan',
-        desc: 'Lincah berbalut pakaian gelap & syal merah.',
+        id: 'stikom_mascot',
+        name: 'Maskot ITB STIKOM Bali',
+        desc: 'Pahlawan kampus dengan helm api trwarna, kacamata visor & jetpack!',
         price: 500,
-        hatColor: '#1C2833',
-        shirtColor: '#273746',
-        pantsColor: '#17202A',
-        skinColor: '#FAD7A0',
-        accentColor: '#E74C3C',
-        scarfColor: '#E74C3C'
-      },
-      {
-        id: 'robot',
-        name: 'Robot Retro',
-        desc: 'Mecha 16-bit dengan pendorong jet saat melompat!',
-        price: 800,
-        hatColor: '#5DADE2',
-        shirtColor: '#D5D8DC',
-        pantsColor: '#808B96',
-        skinColor: '#85C1E9',
-        accentColor: '#2ECC71',
+        mascot: true,
         jetpack: true
       }
     ];
@@ -1072,82 +537,75 @@
       }
     ];
 
-    const DEFAULT_QUESTIONS = [
-      {
-        question: "Planet manakah yang dijuluki sebagai 'Planet Merah' di tata surya kita?",
-        options: ["Venus", "Mars", "Jupiter", "Saturnus"],
-        correct: 1
-      },
-      {
-        question: "Jika kamu memiliki 3 apel lalu mengambil 2 apel darinya, berapa apel yang kamu miliki?",
-        options: ["1 apel", "2 apel", "3 apel", "5 apel"],
-        correct: 1
-      },
-      {
-        question: "Apa nama gunung tertinggi di Indonesia yang terletak di Papua?",
-        options: ["Gunung Semeru", "Gunung Rinjani", "Puncak Jaya", "Gunung Kerinci"],
-        correct: 2
-      },
-      {
-        question: "Berapakah hasil dari 12 × 4 - 8?",
-        options: ["36", "40", "44", "48"],
-        correct: 1
-      },
-      {
-        question: "Hewan mamalia laut terbesar di dunia yang masih hidup hingga saat ini adalah...",
-        options: ["Hiu Paus", "Paus Biru", "Orca", "Cumi-cumi Raksasa"],
-        correct: 1
-      },
-      {
-        question: "Semboyan negara Indonesia 'Bhinneka Tunggal Ika' berasal dari kitab...",
-        options: ["Negarakertagama", "Sutasoma", "Arjunawiwaha", "Pararaton"],
-        correct: 1
-      },
-      {
-        question: "Gas apakah yang paling banyak menyusun atmosfer Bumi (sekitar 78%)?",
-        options: ["Oksigen", "Karbon Dioksida", "Nitrogen", "Hidrogen"],
-        correct: 2
-      },
-      {
-        question: "Bulan apa sajakah yang memiliki 28 hari dalam setahun?",
-        options: ["Hanya Februari", "Februari & April", "Semua bulan", "Tidak ada"],
-        correct: 2
-      },
-      {
-        question: "Alat musik tradisional Angklung berasal dari provinsi...",
-        options: ["Jawa Tengah", "Jawa Barat", "Bali", "Sumatera Barat"],
-        correct: 1
-      },
-      {
-        question: "Berapa jumlah sisi pada bangun datar segi enam beraturan (heksagon)?",
-        options: ["5 sisi", "6 sisi", "7 sisi", "8 sisi"],
-        correct: 1
-      },
-      {
-        question: "Siapakah penemu bola lampu pijar yang praktis secara komersial?",
-        options: ["Nikola Tesla", "Thomas Alva Edison", "Alexander Graham Bell", "Albert Einstein"],
-        correct: 1
-      },
-      {
-        question: "Ibukota negara Jepang adalah...",
-        options: ["Osaka", "Kyoto", "Tokyo", "Seoul"],
-        correct: 2
-      }
-    ];
-
-    // 3 Progressive Multi-Level Stages
     const LEVELS = [
       {
         id: 1,
-        name: 'Level 1: Lembah Awal',
-        desc: 'Pijakan luas, 2 musuh patroli santai, dan 3 kotak teka-teki.',
-        questionCount: 3,
-        width: 2700,
+        chapterTag: 'CHAPTER 1',
+        name: 'Chapter 1: Lembah Persatuan',
+        desc: 'Aktifkan 3 Segel Pengetahuan Pancasila & kalahkan Slime Kekacauan!',
+        blockLabelPrefix: 'SEGEL PENGETAHUAN',
+        introSceneType: 'valley',
+        introCaption: 'Lembah Persatuan — Cahaya Kristal Garuda mulai meredup...',
+        storyIntro: [
+          "Pemain memulai perjalanan di <b>Lembah Persatuan</b>. Awalnya, wilayah ini merupakan tempat tinggal masyarakat yang hidup berdampingan dengan damai.",
+          "Namun, setelah <b>Kristal Garuda</b> kehilangan kekuatannya, penduduk mulai saling menyalahkan dan tidak mau bekerja sama.",
+          "Untuk membuka jalan menuju wilayah berikutnya, kamu harus mengaktifkan <b>tiga Segel Pengetahuan</b> yang tersebar di lembah—masing-masing berisi pertanyaan dasar Pancasila—lalu menghadapi <b>Slime Kekacauan</b>!"
+        ],
+        boss: {
+          name: 'Slime Kekacauan',
+          type: 'slime',
+          x: 2410,
+          y: 334,
+          dialogue: '"Hahaha! Kamu tidak akan bisa melewati wilayah ini! Buktikan bahwa kamu memahami dasar negara yang ingin kamu lindungi dalam 3 gelombang ujian!"',
+          waves: [
+            {
+              waveLabel: 'GELOMBANG 1 — SILA PERTAMA',
+              question: "Apa bunyi sila pertama Pancasila?",
+              options: ["Kemanusiaan yang Adil dan Beradab", "Persatuan Indonesia", "Ketuhanan Yang Maha Esa", "Keadilan Sosial bagi Seluruh Rakyat Indonesia"],
+              correct: 2
+            },
+            {
+              waveLabel: 'GELOMBANG 2 — LAMBANG SILA 1',
+              question: "Apa lambang sila pertama Pancasila pada perisai Garuda?",
+              options: ["Rantai Emas", "Bintang Emas", "Pohon Beringin", "Padi dan Kapas"],
+              correct: 1
+            },
+            {
+              waveLabel: 'GELOMBANG 3 — DASAR NEGARA',
+              question: "Kedudukan Pancasila bagi bangsa Indonesia adalah sebagai...",
+              options: ["Dasar negara dan pandangan hidup bangsa", "Peraturan daerah sementara", "Semboyan olahraga nasional", "Pedoman organisasi tertentu"],
+              correct: 0
+            }
+          ]
+        },
+        chapterQuestions: [
+          {
+            question: "Kapan Pancasila disahkan sebagai dasar negara Indonesia?",
+            options: ["17 Agustus 1945", "18 Agustus 1945", "1 Juni 1945", "20 Mei 1908"],
+            correct: 1
+          },
+          {
+            question: "Berapa jumlah sila dalam Pancasila?",
+            options: ["Tiga", "Empat", "Lima", "Enam"],
+            correct: 2
+          },
+          {
+            question: "Apa lambang negara Indonesia?",
+            options: ["Burung Elang Jawa", "Garuda Pancasila", "Rajawali Nusantara", "Cendrawasih"],
+            correct: 1
+          }
+        ],
+        endingStory: {
+          narration: "Setelah Slime Kekacauan dikalahkan, Cahaya Persatuan berhasil dikembalikan.",
+          speaker: "🦅 PENJAGA GARUDA",
+          quote: '"Kamu telah membuktikan bahwa perjalanan ini bukan sekadar tentang keberanian, tetapi juga tentang pengetahuan. Namun, masih ada dua cahaya yang harus diselamatkan."',
+          outro: "Pemain kemudian melanjutkan perjalanan menuju Jurang Tantangan."
+        },
         platforms: [
           { x: 0, y: 420, w: 680, h: 180 },
           { x: 760, y: 390, w: 540, h: 210 },
           { x: 1390, y: 350, w: 520, h: 250 },
-          { x: 2000, y: 390, w: 700, h: 210 }
+          { x: 2000, y: 390, w: 720, h: 210 }
         ],
         blocks: [
           { x: 470, y: 270 },
@@ -1156,23 +614,86 @@
         ],
         enemies: [
           { type: 'slime', x: 860, y: 358, minX: 780, maxX: 1240, speed: 1.4 },
-          { type: 'beetle', x: 2150, y: 358, minX: 2040, maxX: 2480, speed: 1.6 }
+          { type: 'beetle', x: 2050, y: 358, minX: 2020, maxX: 2320, speed: 1.5 }
         ],
-        flagX: 2560,
-        flagY: 390
+        flagX: 2580,
+        flagY: 390,
+        width: 2720
       },
       {
         id: 2,
-        name: 'Level 2: Jurang Tantangan',
-        desc: 'Lompatan lebih tinggi, 3 musuh patroli aktif, dan 4 kotak soal.',
-        questionCount: 4,
-        width: 3400,
+        chapterTag: 'CHAPTER 2',
+        name: 'Chapter 2: Jurang Tantangan',
+        desc: 'Aktifkan 4 Pilar Kebajikan & kalahkan Ksatria Egoisme dalam 3 gelombang!',
+        blockLabelPrefix: 'PILAR KEBAJIKAN',
+        introSceneType: 'ravine',
+        introCaption: 'Jurang Tantangan — Jembatan antardesa terputus akibat egoisme...',
+        storyIntro: [
+          "Setelah meninggalkan lembah, pemain memasuki <b>Jurang Tantangan</b>—jurang kuno dengan reruntuhan bangunan dan jembatan yang terputus.",
+          "Di wilayah ini, pengaruh <b>Bayangan Perpecahan</b> membuat warga mulai mementingkan diri sendiri dan enggan bekerja sama.",
+          "Aktifkan <b>empat Pilar Kebajikan</b> tentang penerapan nilai Pancasila, lalu hadapi <b>Ksatria Egoisme</b> di ujung jurang!"
+        ],
+        boss: {
+          name: 'Ksatria Egoisme',
+          type: 'knight',
+          x: 3110,
+          y: 274,
+          dialogue: '"Mengapa harus peduli kepada orang lain? Buktikan bahwa nilai persatuan dan musyawarahmu lebih kuat dari pedangku dalam 3 gelombang!"',
+          waves: [
+            {
+              waveLabel: 'GELOMBANG 1 — TOLERANSI (SILA 1)',
+              question: "Ketika temanmu sedang menjalankan ibadah, sikap yang sebaiknya kamu lakukan adalah ...",
+              options: ["Mengganggunya.", "Menghormati dan memberikan kesempatan.", "Mengajaknya bermain.", "Melarangnya beribadah."],
+              correct: 1
+            },
+            {
+              waveLabel: 'GELOMBANG 2 — PERSATUAN (SILA 3)',
+              question: "Contoh penerapan persatuan di lingkungan sekolah adalah ...",
+              options: ["Memilih teman berdasarkan suku.", "Bekerja sama tanpa membeda-bedakan teman.", "Mengutamakan kelompok sendiri.", "Menghindari teman yang berbeda pendapat."],
+              correct: 1
+            },
+            {
+              waveLabel: 'GELOMBANG 3 — MUSYAWARAH (SILA 4)',
+              question: "Ketika terdapat perbedaan pendapat dalam kelompok, sebaiknya ...",
+              options: ["Memaksakan pendapat sendiri.", "Meninggalkan diskusi.", "Melakukan musyawarah.", "Mengikuti pendapat teman terdekat saja."],
+              correct: 2
+            }
+          ]
+        },
+        chapterQuestions: [
+          {
+            question: "Ketika temanmu sedang menjalankan ibadah, sikap yang sebaiknya kamu lakukan adalah ...",
+            options: ["Mengganggunya.", "Menghormati dan memberikan kesempatan.", "Mengajaknya bermain.", "Melarangnya beribadah."],
+            correct: 1
+          },
+          {
+            question: "Melihat seseorang mengalami kesulitan, tindakan yang sesuai dengan nilai kemanusiaan adalah ...",
+            options: ["Membiarkannya.", "Menertawakannya.", "Membantu sesuai kemampuan.", "Menghindarinya."],
+            correct: 2
+          },
+          {
+            question: "Contoh penerapan persatuan di lingkungan sekolah adalah ...",
+            options: ["Memilih teman berdasarkan suku.", "Bekerja sama tanpa membeda-bedakan teman.", "Mengutamakan kelompok sendiri.", "Menghindari teman yang berbeda pendapat."],
+            correct: 1
+          },
+          {
+            question: "Ketika terdapat perbedaan pendapat dalam kelompok, sebaiknya ...",
+            options: ["Memaksakan pendapat sendiri.", "Meninggalkan diskusi.", "Melakukan musyawarah.", "Mengikuti pendapat teman terdekat saja."],
+            correct: 2
+          }
+        ],
+        endingStory: {
+          narration: "Setelah dikalahkan, Ksatria Egoisme menyadari kesalahannya dan cahayanya kembali pulih.",
+          speaker: "🛡️ KSATRIA EGOISME",
+          quote: '"Aku akhirnya mengerti. Kekuatan sejati bukan berasal dari kemenangan sendiri, melainkan dari kemampuan untuk menghargai dan bekerja sama dengan orang lain."',
+          outro: "Cahaya Kemanusiaan dan Cahaya Persatuan kembali menyala. Kini saatnya menuju Benteng Terakhir!"
+        },
         platforms: [
-          { x: 0, y: 420, w: 600, h: 180 },
-          { x: 700, y: 360, w: 480, h: 240 },
-          { x: 1290, y: 310, w: 440, h: 290 },
-          { x: 1850, y: 380, w: 560, h: 220 },
-          { x: 2520, y: 330, w: 880, h: 270 }
+          { x: 0, y: 420, w: 580, h: 180 },
+          { x: 690, y: 360, w: 470, h: 240 },
+          { x: 1280, y: 310, w: 430, h: 290 },
+          { x: 1840, y: 380, w: 550, h: 220 },
+          { x: 2510, y: 330, w: 930, h: 270 }
         ],
         blocks: [
           { x: 430, y: 270 },
@@ -1181,81 +702,165 @@
           { x: 2160, y: 230 }
         ],
         enemies: [
-          { type: 'slime', x: 780, y: 328, minX: 720, maxX: 1130, speed: 1.9 },
-          { type: 'beetle', x: 1930, y: 348, minX: 1870, maxX: 2360, speed: 2.1 },
-          { type: 'slime', x: 2700, y: 298, minX: 2560, maxX: 3120, speed: 2.2 }
+          { type: 'slime', x: 780, y: 328, minX: 720, maxX: 1120, speed: 1.9 },
+          { type: 'beetle', x: 1930, y: 348, minX: 1870, maxX: 2350, speed: 2.1 },
+          { type: 'slime', x: 2640, y: 298, minX: 2540, maxX: 2970, speed: 2.1 }
         ],
-        flagX: 3250,
-        flagY: 330
+        flagX: 3290,
+        flagY: 330,
+        width: 3440
       },
       {
         id: 3,
-        name: 'Level 3: Benteng Terakhir',
-        desc: 'Stage penentu menuju Istana Pengetahuan! 4 musuh & 5 tantangan.',
-        questionCount: 5,
-        width: 4200,
+        chapterTag: 'CHAPTER 3',
+        name: 'Chapter 3: Benteng Terakhir',
+        desc: 'Pulihkan 5 Kristal Pancasila & kalahkan Bayangan Perpecahan!',
+        blockLabelPrefix: 'KRISTAL PANCASILA',
+        introSceneType: 'fortress',
+        introCaption: 'Benteng Terakhir — Bayangan Perpecahan menyegel Kristal Garuda...',
+        storyIntro: [
+          "Pemain akhirnya tiba di gerbang <b>Benteng Terakhir</b>, pusat kekuatan gelap yang memadamkan cahaya Kristal Garuda.",
+          "Di dalam benteng ini bersemayam <b>Bayangan Perpecahan</b> yang mencoba menghapus ingatan masyarakat tentang jati diri bangsa.",
+          "Aktifkan kelima <b>Kristal Pancasila</b> dan kalahkan <b>Bayangan Perpecahan</b> dalam 3 gelombang untuk memulihkan Kristal Garuda!"
+        ],
+        boss: {
+          name: 'Bayangan Perpecahan',
+          type: 'shadow',
+          x: 3680,
+          y: 234,
+          dialogue: '"Bhinneka Tunggal Ika hanyalah kata-kata kosong! Hadapi 3 gelombang ujian terakhirku jika kamu berani!"',
+          waves: [
+            {
+              waveLabel: 'GELOMBANG FINAL 1 — SEJARAH PANCASILA',
+              question: "Siapakah tokoh yang menyampaikan pidato lahirnya istilah Pancasila pada 1 Juni 1945?",
+              options: ["Ir. Soekarno", "Drs. Moh. Hatta", "Ki Hajar Dewantara", "Jenderal Soedirman"],
+              correct: 0
+            },
+            {
+              waveLabel: 'GELOMBANG FINAL 2 — SEMBOYAN BANGSA',
+              question: "Semboyan 'Bhinneka Tunggal Ika' pada pita cengkeraman Garuda Pancasila memiliki arti ...",
+              options: ["Bersatu kita teguh bercerai kita runtuh", "Berbeda-beda tetapi tetap satu jua", "Sekali merdeka tetap merdeka", "Maju terus pantang mundur"],
+              correct: 1
+            },
+            {
+              waveLabel: 'GELOMBANG FINAL 3 — KEADILAN SOSIAL (SILA 5)',
+              question: "Perilaku yang mencerminkan sila kelima 'Keadilan Sosial bagi Seluruh Rakyat Indonesia' adalah ...",
+              options: ["Bersikap adil dan menghormati hak orang lain", "Mengutamakan kepentingan pribadi di atas bersama", "Memaksakan kehendak saat musyawarah", "Membeda-bedakan perlakuan berdasarkan status"],
+              correct: 0
+            }
+          ]
+        },
+        chapterQuestions: [
+          {
+            question: "Lambang sila kedua Pancasila 'Kemanusiaan yang Adil dan Beradab' adalah ...",
+            options: ["Bintang Emas", "Rantai Emas", "Pohon Beringin", "Padi dan Kapas"],
+            correct: 1
+          },
+          {
+            question: "Pohon Beringin merupakan lambang Pancasila sila ke-...",
+            options: ["Sila Pertama", "Sila Kedua", "Sila Ketiga", "Sila Keempat"],
+            correct: 2
+          },
+          {
+            question: "Kepala Banteng pada perisai Garuda Pancasila melambangkan nilai ...",
+            options: ["Ketuhanan dan toleransi", "Kerakyatan dan musyawarah mufakat", "Kemakmuran dan sandang pangan", "Persatuan wilayah nusantara"],
+            correct: 1
+          },
+          {
+            question: "Padi dan Kapas pada perisai Garuda Pancasila melambangkan sila ke-...",
+            options: ["Sila Kedua", "Sila Ketiga", "Sila Keempat", "Sila Kelima"],
+            correct: 3
+          },
+          {
+            question: "Hari Lahir Pancasila diperingati setiap tanggal...",
+            options: ["1 Juni", "17 Agustus", "18 Agustus", "1 Oktober"],
+            correct: 0
+          }
+        ],
+        endingStory: {
+          narration: "Bayangan Perpecahan lenyap terkena cahaya penuh Kristal Garuda yang kembali bersinar terang!",
+          speaker: "🦅 PENJAGA GARUDA",
+          quote: '"Selamat, Pahlawan Pengetahuan! Berkat pemahaman dan pengamalan nilai-nilai Pancasila, seluruh cahaya persatuan telah kembali menyinari negeri ini!"',
+          outro: "Kedamaian dan gotong royong pun pulih di seluruh penjuru negeri. Perjalananmu akan selalu dikenang!"
+        },
         platforms: [
-          { x: 0, y: 420, w: 560, h: 180 },
-          { x: 670, y: 360, w: 460, h: 240 },
-          { x: 1250, y: 300, w: 450, h: 300 },
-          { x: 1830, y: 370, w: 520, h: 230 },
-          { x: 2480, y: 310, w: 520, h: 290 },
-          { x: 3130, y: 360, w: 1070, h: 240 }
+          { x: 0, y: 420, w: 540, h: 180 },
+          { x: 650, y: 360, w: 420, h: 240 },
+          { x: 1190, y: 300, w: 410, h: 300 },
+          { x: 1730, y: 360, w: 450, h: 240 },
+          { x: 2300, y: 300, w: 460, h: 300 },
+          { x: 2880, y: 290, w: 1160, h: 310 }
         ],
         blocks: [
           { x: 400, y: 270 },
-          { x: 910, y: 210 },
-          { x: 1490, y: 150 },
-          { x: 2120, y: 220 },
-          { x: 2780, y: 160 }
+          { x: 880, y: 210 },
+          { x: 1410, y: 150 },
+          { x: 1980, y: 210 },
+          { x: 2540, y: 150 }
         ],
         enemies: [
-          { type: 'beetle', x: 740, y: 328, minX: 690, maxX: 1090, speed: 2.2 },
-          { type: 'slime', x: 1320, y: 268, minX: 1270, maxX: 1660, speed: 2.4 },
-          { type: 'beetle', x: 2540, y: 278, minX: 2500, maxX: 2960, speed: 2.5 },
-          { type: 'slime', x: 3350, y: 328, minX: 3180, maxX: 3880, speed: 2.6 }
+          { type: 'beetle', x: 720, y: 328, minX: 670, maxX: 1030, speed: 2.2 },
+          { type: 'slime', x: 1260, y: 268, minX: 1210, maxX: 1560, speed: 2.3 },
+          { type: 'beetle', x: 1820, y: 328, minX: 1760, maxX: 2140, speed: 2.4 },
+          { type: 'slime', x: 2980, y: 258, minX: 2910, maxX: 3480, speed: 2.5 }
         ],
-        flagX: 4040,
-        flagY: 360
+        flagX: 3880,
+        flagY: 290,
+        width: 4040
       }
     ];
 
     /*************************************************************************
-     * 3. PERSISTENT SAVE DATA (LOCALSTORAGE)
+     * 3. SAFE STORAGE & STATE INITIALIZATION
      *************************************************************************/
-    const STORAGE_KEY = 'petualangan_teka_teki_v2';
+    const STORAGE_KEY = 'petualangan_teka_teki_v3';
+
+    function getDefaultChapterQuestionsMap() {
+      return {
+        0: JSON.parse(JSON.stringify(LEVELS[0].chapterQuestions)),
+        1: JSON.parse(JSON.stringify(LEVELS[1].chapterQuestions)),
+        2: JSON.parse(JSON.stringify(LEVELS[2].chapterQuestions))
+      };
+    }
 
     function loadSaveData() {
+      const fallback = {
+        playerName: '',
+        coins: 0,
+        unlockedChars: ['mahasiswa', 'mahasiswi'],
+        selectedChar: 'mahasiswa',
+        unlockedThemes: ['meadow'],
+        selectedTheme: 'meadow',
+        unlockedLevel: 1,
+        chapterQuestionsMap: getDefaultChapterQuestionsMap()
+      };
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          const allowedIds = ['mahasiswa', 'mahasiswi', 'stikom_mascot'];
+          const unlockedChars = Array.isArray(parsed.unlockedChars)
+            ? Array.from(new Set(['mahasiswa', 'mahasiswi', ...parsed.unlockedChars.filter(id => allowedIds.includes(id))]))
+            : ['mahasiswa', 'mahasiswi'];
+          const chMap = parsed.chapterQuestionsMap || getDefaultChapterQuestionsMap();
+          [0, 1, 2].forEach(idx => {
+            if (!Array.isArray(chMap[idx]) || chMap[idx].length === 0) {
+              chMap[idx] = JSON.parse(JSON.stringify(LEVELS[idx].chapterQuestions));
+            }
+          });
           return {
-            playerName: parsed.playerName || 'Player 1',
+            playerName: typeof parsed.playerName === 'string' ? parsed.playerName : '',
             coins: typeof parsed.coins === 'number' ? parsed.coins : 0,
-            unlockedChars: Array.isArray(parsed.unlockedChars) ? parsed.unlockedChars : ['adventurer'],
-            selectedChar: parsed.selectedChar || 'adventurer',
+            unlockedChars,
+            selectedChar: allowedIds.includes(parsed.selectedChar) ? parsed.selectedChar : 'mahasiswa',
             unlockedThemes: Array.isArray(parsed.unlockedThemes) ? parsed.unlockedThemes : ['meadow'],
             selectedTheme: parsed.selectedTheme || 'meadow',
             unlockedLevel: typeof parsed.unlockedLevel === 'number' ? parsed.unlockedLevel : 1,
-            questions: Array.isArray(parsed.questions) && parsed.questions.length >= 3
-              ? parsed.questions
-              : JSON.parse(JSON.stringify(DEFAULT_QUESTIONS))
+            chapterQuestionsMap: chMap
           };
         }
-      } catch (e) {
-        console.warn('Gagal memuat save data:', e);
-      }
-      return {
-        playerName: 'Player 1',
-        coins: 0,
-        unlockedChars: ['adventurer'],
-        selectedChar: 'adventurer',
-        unlockedThemes: ['meadow'],
-        selectedTheme: 'meadow',
-        unlockedLevel: 1,
-        questions: JSON.parse(JSON.stringify(DEFAULT_QUESTIONS))
-      };
+      } catch (e) {}
+      return fallback;
     }
 
     let saveData = loadSaveData();
@@ -1263,34 +868,32 @@
     function persistSaveData() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
-      } catch (e) {
-        console.warn('Gagal menyimpan data:', e);
-      }
+      } catch (e) {}
     }
 
     function showToast(msg) {
       const box = document.getElementById('toast-box');
+      if (!box) return;
       box.textContent = msg;
       box.classList.remove('hidden');
       clearTimeout(box._timer);
-      box._timer = setTimeout(() => box.classList.add('hidden'), 2200);
+      box._timer = setTimeout(() => box.classList.add('hidden'), 2400);
     }
 
     /*************************************************************************
-     * 4. PIXEL-ART RENDERING ENGINE (CHARACTERS, ENEMIES, THEMES, PARTICLES)
+     * 4. CANVAS RENDERING ENGINE (CHARACTERS, BOSSES, CUTSCENES, BACKGROUNDS)
      *************************************************************************/
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     let viewScale = 1;
-    let virtualWidth = window.innerWidth;
-    let virtualHeight = window.innerHeight;
+    let virtualWidth = window.innerWidth || 800;
+    let virtualHeight = window.innerHeight || 600;
 
     function updateViewportScale() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      canvas.width = window.innerWidth || 800;
+      canvas.height = window.innerHeight || 600;
       ctx.imageSmoothingEnabled = false;
 
-      // Dynamic viewport scaling so portrait & short landscape screens preserve platform visibility
       if (canvas.width < 520) {
         viewScale = Math.max(0.68, canvas.width / 560);
       } else if (canvas.height < 460) {
@@ -1304,105 +907,150 @@
 
     window.addEventListener('resize', () => {
       updateViewportScale();
-      if (gameState.mode === 'playing' || gameState.mode === 'paused' || gameState.mode === 'quiz') {
+      if (['playing', 'paused', 'quiz'].includes(gameState.mode)) {
         realignLevelVerticalLayout();
       }
     });
     updateViewportScale();
 
-    // Draw 16-bit Pixel Character on any Canvas Context
     function drawPixelCharacter(targetCtx, charObj, x, y, w, h, facing, state, animFrame, dizzy) {
-      targetCtx.save();
-      targetCtx.translate(x + w / 2, y + h / 2);
-      if (facing < 0) targetCtx.scale(-1, 1);
-      targetCtx.translate(-w / 2, -h / 2);
+      const u = Math.max(2, Math.round(Math.min(w, h) / 16));
+      const legOffset = state === 'run' ? Math.sin(animFrame * 0.35) * (u * 0.9) : 0;
+      const baseRowShift = 15.8 - (h / u);
+      const drawY = y - baseRowShift * u;
 
-      const u = w / 16;
-      const px = (gx, gy, gw, gh, color) => {
+      targetCtx.save();
+      if (facing < 0) {
+        targetCtx.translate(Math.round(x + w), 0);
+        targetCtx.scale(-1, 1);
+        x = 0;
+      }
+
+      const px = (col, row, cw, ch, color) => {
         targetCtx.fillStyle = color;
-        targetCtx.fillRect(Math.round(gx * u), Math.round(gy * u), Math.ceil(gw * u), Math.ceil(gh * u));
+        targetCtx.fillRect(
+          Math.round(x + col * u),
+          Math.round(drawY + row * u),
+          Math.max(1, Math.round(cw * u)),
+          Math.max(1, Math.round(ch * u))
+        );
       };
 
-      const legOffset = state === 'run' ? Math.sin(animFrame * 0.4) * 3 : 0;
+      // Grounded contact shadow directly beneath feet
+      targetCtx.fillStyle = 'rgba(20, 12, 8, 0.28)';
+      targetCtx.fillRect(
+        Math.round(x + 3.5 * u),
+        Math.round(y + h - u * 0.6),
+        Math.max(1, Math.round(9 * u)),
+        Math.max(2, Math.round(u * 0.9))
+      );
 
-      // Dark Silhouette Outline Base
-      px(3, 1, 10, 14, '#1C1410');
-      px(2, 3, 12, 10, '#1C1410');
+      if (charObj.almamater) {
+        px(3, 1, 10, 14, '#1C1410');
+        px(2, 3, 12, 10, '#1C1410');
+        if (charObj.gender === 'female') {
+          px(2.5, 3, 3, 8, charObj.hairColor);
+          px(3, 3, 9, 7, charObj.hairColor);
+        }
+        px(4, 1.2, 8, 2.8, charObj.hairColor);
+        px(3.5, 2.5, 2.5, 3, charObj.hairColor);
+        if (charObj.gender === 'female') px(10.5, 2.5, 2, 4.5, charObj.hairColor);
 
-      // Cape or Scarf (behind body)
-      if (charObj.capeColor) {
-        const wave = Math.sin(animFrame * 0.25) * 1.2;
-        px(1, 7 + wave * 0.4, 3, 6, '#1C1410');
-        px(1.5, 7.5 + wave * 0.4, 2, 5, charObj.capeColor);
-      }
-      if (charObj.scarfColor) {
-        const wave = Math.sin(animFrame * 0.3) * 1.5;
-        px(1, 7 + wave * 0.3, 4, 2.5, charObj.scarfColor);
-      }
+        px(4.5, 3.8, 7.5, 4.5, charObj.skinColor);
+        px(9, 5.2, 1.5, 2, '#1C1410');
+        px(9.3, 5.2, 0.7, 0.7, '#FFFFFF');
+        if (charObj.gender === 'female') px(8, 6.8, 1.5, 0.9, '#F1948A');
 
-      // Hat / Helmet
-      if (charObj.id === 'mage') {
-        // Pointed wizard hat
-        px(6, 0, 4, 2, charObj.hatColor);
-        px(4, 2, 8, 2, charObj.hatColor);
-        px(2, 4, 12, 1.5, charObj.hatColor);
-        px(4, 3.5, 8, 1, charObj.accentColor);
-      } else if (charObj.id === 'robot') {
-        // Antenna & visor
-        px(7, 0, 2, 2, charObj.accentColor);
-        px(4, 2, 8, 3, charObj.hatColor);
+        px(5, 8.3, 6, 4.7, charObj.shirtColor);
+        px(6.5, 8.3, 3, 1.2, '#E5E7E9');
+
+        px(3.5, 8.3, 3.5, 5.2, charObj.blazerColor);
+        px(9, 8.3, 3.5, 5.2, charObj.blazerColor);
+        px(4, 10.8, 8, 2.7, charObj.blazerColor);
+        px(6.4, 8.5, 0.8, 2.6, charObj.blazerDark);
+        px(8.8, 8.5, 0.8, 2.6, charObj.blazerDark);
+
+        px(9.7, 9.3, 1.6, 1.8, '#FFFFFF');
+        px(10.1, 8.8, 0.9, 0.7, '#FFFFFF');
+
+        const armSwing = state === 'run' ? -legOffset * 0.6 : 0;
+        px(2.2, 8.6 + armSwing / u, 2.2, 3.4, charObj.blazerColor);
+        px(2.4, 11.8 + armSwing / u, 1.8, 1.1, charObj.skinColor);
+        px(11.6, 8.6 - armSwing / u, 2.2, 3.4, charObj.blazerColor);
+        px(11.8, 11.8 - armSwing / u, 1.8, 1.1, charObj.skinColor);
+
+        if (charObj.gender === 'female') px(4.2, 13.2, 7.6, 1.4, charObj.pantsColor);
+
+        if (state === 'jump') {
+          px(4.2, 13.2, 3, 2, charObj.pantsColor);
+          px(9, 12.5, 3, 2, charObj.pantsColor);
+          px(4.2, 14.7, 3.2, 1, '#1C1410');
+          px(9, 14, 3.2, 1, '#1C1410');
+        } else {
+          px(4.4, 13.5 + legOffset / u * 0.35, 2.8, 1.8, charObj.pantsColor);
+          px(8.8, 13.5 - legOffset / u * 0.35, 2.8, 1.8, charObj.pantsColor);
+          px(4.4, 14.8 + legOffset / u * 0.35, 3.1, 1, '#1C1410');
+          px(8.8, 14.8 - legOffset / u * 0.35, 3.1, 1, '#1C1410');
+        }
       } else {
-        px(4, 1.5, 8, 2.5, charObj.hatColor);
-        px(4, 3.5, 10, 1.5, charObj.hatColor);
-        px(9, 2, 2, 1.5, charObj.accentColor);
+        // Maskot ITB STIKOM Bali
+        px(3, 1, 10, 14, '#1C1410');
+        px(2, 3, 12, 10, '#1C1410');
+        px(1.2, 7.5, 2.5, 4.5, '#1C1410');
+        px(1.6, 7.8, 1.8, 3.8, '#E74C3C');
+        px(2.2, 8.2, 1.2, 3, '#1E40AF');
+
+        px(6.5, 0, 3, 1.5, '#1E40AF');
+        px(5, 1.2, 6, 1.6, '#1E40AF');
+        px(4, 2.5, 8, 2.2, '#1E40AF');
+        px(5.2, 1.8, 1.3, 2.6, '#E74C3C');
+        px(6.5, 1.0, 1.8, 3.4, '#F1C40F');
+
+        px(4.5, 4.6, 7.5, 3.8, '#FAD7A0');
+        px(3.8, 4.6, 1.2, 3.6, '#1E40AF');
+
+        px(4.8, 4.4, 7.4, 2.4, '#FFFFFF');
+        px(5.4, 4.8, 6.4, 1.6, '#5DADE2');
+        px(6.2, 5.1, 1.2, 1, '#1C1410');
+        px(9.4, 5.1, 1.2, 1, '#1C1410');
+        px(3.6, 4.8, 1.6, 1.8, '#E5E7E9');
+        px(7.6, 7.2, 2.4, 0.7, '#1C1410');
+
+        px(4, 8.4, 8, 4.6, '#1E40AF');
+        px(5, 8.5, 6.5, 3.2, '#E74C3C');
+        px(5, 11.4, 6.5, 0.7, '#F1C40F');
+        px(7.8, 9.1, 1.6, 1.8, '#FFFFFF');
+
+        px(4.5, 8.5, 1.1, 3.4, '#FFFFFF');
+        px(4.2, 11.9, 7.6, 1.1, '#FFFFFF');
+        px(7.2, 11.7, 2.4, 1.5, '#F1C40F');
+
+        const armSwing = state === 'run' ? -legOffset * 0.6 : 0;
+        px(2.2, 8.8 + armSwing / u, 2.2, 2.2, '#1E40AF');
+        px(2.2, 10.8 + armSwing / u, 2.2, 0.7, '#F1C40F');
+        px(2.2, 11.5 + armSwing / u, 2.2, 1.4, '#FFFFFF');
+        px(11.6, 8.8 - armSwing / u, 2.2, 2.2, '#1E40AF');
+        px(11.6, 10.8 - armSwing / u, 2.2, 0.7, '#F1C40F');
+        px(11.6, 11.5 - armSwing / u, 2.2, 1.4, '#FFFFFF');
+
+        const lOff = legOffset / u * 0.35;
+        px(4.4, 13.0 + lOff, 2.8, 1.2, '#1E40AF');
+        px(8.8, 13.0 - lOff, 2.8, 1.2, '#1E40AF');
+        px(4.3, 14.1 + lOff, 3.1, 1.6, '#FFFFFF');
+        px(8.7, 14.1 - lOff, 3.1, 1.6, '#FFFFFF');
+
+        if (state === 'jump') {
+          px(1.5, 11.8, 2.2, 2.8, '#E74C3C');
+          px(1.9, 12.6, 1.4, 1.8, '#F1C40F');
+        }
       }
-
-      // Face / Head
-      px(4, 5, 8, 4, charObj.skinColor);
-      // Eye
-      if (charObj.id === 'robot') {
-        px(8, 6, 3, 1.5, '#F1C40F');
-      } else if (charObj.id === 'ninja') {
-        px(4, 5, 8, 4, '#1C2833');
-        px(5, 6, 6, 2, charObj.skinColor);
-        px(9, 6.3, 1.5, 1.5, '#1C1410');
-      } else {
-        px(9, 6, 1.5, 2, '#1C1410');
-        px(9.3, 6, 0.7, 0.7, '#FFFFFF');
-      }
-
-      // Torso / Shirt
-      px(4, 9, 8, 4, charObj.shirtColor);
-      px(6, 9.5, 4, 3, charObj.accentColor);
-
-      // Arms
-      const armSwing = state === 'run' ? -legOffset * 0.6 : 0;
-      px(2.5, 9 + armSwing / u, 2, 3.5, charObj.shirtColor);
-      px(11.5, 9 - armSwing / u, 2, 3.5, charObj.shirtColor);
-
-      // Legs / Boots
-      if (state === 'jump') {
-        px(4, 12.5, 3.2, 2.5, charObj.pantsColor);
-        px(9, 11.8, 3.2, 2.5, charObj.pantsColor);
-      } else {
-        px(4.2, 13 + legOffset / u * 0.4, 3, 2.5, charObj.pantsColor);
-        px(8.8, 13 - legOffset / u * 0.4, 3, 2.5, charObj.pantsColor);
-      }
-
-      // Jetpack flame for Robot on jump
-      if (charObj.jetpack && state === 'jump') {
-        px(2, 12, 2.5, 3, '#E74C3C');
-        px(2.5, 13, 1.5, 2, '#F1C40F');
-      }
-
       targetCtx.restore();
 
-      // Dizzy spinning stars when knocked back by enemy!
       if (dizzy) {
         targetCtx.save();
         for (let i = 0; i < 3; i++) {
           const ang = animFrame * 0.25 + (i * Math.PI * 2) / 3;
-          const sx = x + w / 2 + Math.cos(ang) * 16;
+          const sx = (facing < 0 ? 19 : x + w / 2) + Math.cos(ang) * 16;
           const sy = y - 8 + Math.sin(ang) * 5;
           targetCtx.fillStyle = '#F1C40F';
           targetCtx.strokeStyle = '#302018';
@@ -1424,7 +1072,6 @@
 
       targetCtx.save();
       if (enemy.type === 'slime') {
-        // Bouncy cute non-lethal slime
         const squish = Math.sin(animFrame * 0.2) * 3;
         targetCtx.fillStyle = '#302018';
         targetCtx.beginPath();
@@ -1436,7 +1083,6 @@
         targetCtx.roundRect(sx + 3 - squish / 2, sy + 3 + squish, w - 6 + squish, h - 6 - squish, [12, 12, 3, 3]);
         targetCtx.fill();
 
-        // Highlight & eyes
         targetCtx.fillStyle = '#D7BDE2';
         targetCtx.fillRect(sx + 8, sy + 7 + squish, 6, 4);
         const eyeOffset = enemy.dir > 0 ? 4 : -2;
@@ -1447,7 +1093,6 @@
         targetCtx.fillRect(sx + 12 + eyeOffset, sy + 15 + squish, 2, 3);
         targetCtx.fillRect(sx + 21 + eyeOffset, sy + 15 + squish, 2, 3);
       } else {
-        // Shielded Beetle (Bumper patrol)
         targetCtx.fillStyle = '#302018';
         targetCtx.beginPath();
         targetCtx.roundRect(sx, sy + 2, w, h - 4, [16, 16, 6, 6]);
@@ -1458,16 +1103,112 @@
         targetCtx.roundRect(sx + 3, sy + 5, w - 6, h - 10, [14, 14, 4, 4]);
         targetCtx.fill();
 
-        // Bumper stripe
         targetCtx.fillStyle = '#F1C40F';
         targetCtx.fillRect(sx + 6, sy + 12, w - 12, 4);
 
-        // Feet animation
         const step = Math.sin(animFrame * 0.3) * 3;
         targetCtx.fillStyle = '#302018';
         targetCtx.fillRect(sx + 6 + step, sy + h - 4, 7, 4);
         targetCtx.fillRect(sx + 22 - step, sy + h - 4, 7, 4);
       }
+      targetCtx.restore();
+    }
+
+    function drawChapterBoss(targetCtx, boss, camX, animFrame) {
+      const sx = Math.round(boss.x - camX);
+      const sy = Math.round(boss.y);
+      const w = 62;
+      const h = 56;
+      const squish = Math.sin(animFrame * 0.16) * 4;
+
+      targetCtx.save();
+      targetCtx.fillStyle = boss.type === 'knight' ? 'rgba(52, 73, 94, 0.35)' : 'rgba(231, 76, 60, 0.28)';
+      targetCtx.beginPath();
+      targetCtx.arc(sx + w / 2, sy + h / 2, 44 + squish, 0, Math.PI * 2);
+      targetCtx.fill();
+
+      if (boss.type === 'knight') {
+        const bob = Math.sin(animFrame * 0.14) * 2;
+        targetCtx.fillStyle = '#78281F';
+        targetCtx.fillRect(sx + 4, sy + 16 + bob, 14, 38);
+        targetCtx.fillStyle = '#1C1410';
+        targetCtx.fillRect(sx + 12, sy + 2 + bob, 38, 52);
+        targetCtx.fillStyle = '#34495E';
+        targetCtx.fillRect(sx + 15, sy + 5 + bob, 32, 46);
+        targetCtx.fillStyle = '#E74C3C';
+        targetCtx.fillRect(sx + 24, sy - 6 + bob, 14, 9);
+        targetCtx.fillStyle = '#5D6D7E';
+        targetCtx.fillRect(sx + 16, sy + 4 + bob, 30, 18);
+        targetCtx.fillStyle = '#F1C40F';
+        targetCtx.fillRect(sx + 18, sy + 12 + bob, 22, 4);
+        targetCtx.fillStyle = '#BDC3C7';
+        targetCtx.fillRect(sx + 5, sy + 14 + bob, 5, 34);
+        targetCtx.fillStyle = '#F1C40F';
+        targetCtx.fillRect(sx + 1, sy + 36 + bob, 13, 4);
+      } else {
+        targetCtx.fillStyle = '#1C1410';
+        targetCtx.beginPath();
+        targetCtx.roundRect(sx - squish / 2, sy + squish, w + squish, h - squish, [24, 24, 8, 8]);
+        targetCtx.fill();
+
+        targetCtx.fillStyle = boss.type === 'shadow' ? '#1B1464' : '#6C3483';
+        targetCtx.beginPath();
+        targetCtx.roundRect(sx + 4 - squish / 2, sy + 4 + squish, w - 8 + squish, h - 8 - squish, [20, 20, 6, 6]);
+        targetCtx.fill();
+
+        targetCtx.fillStyle = '#F1C40F';
+        targetCtx.fillRect(sx + 16, sy - 6 + squish, 6, 8);
+        targetCtx.fillRect(sx + 28, sy - 9 + squish, 6, 11);
+        targetCtx.fillRect(sx + 40, sy - 6 + squish, 6, 8);
+
+        targetCtx.fillStyle = '#FFFFFF';
+        targetCtx.fillRect(sx + 14, sy + 20 + squish, 10, 10);
+        targetCtx.fillRect(sx + 34, sy + 20 + squish, 10, 10);
+        targetCtx.fillStyle = '#E74C3C';
+        targetCtx.fillRect(sx + 16, sy + 23 + squish, 5, 5);
+        targetCtx.fillRect(sx + 36, sy + 23 + squish, 5, 5);
+      }
+
+      targetCtx.font = 'bold 9px "Press Start 2P", monospace';
+      targetCtx.textAlign = 'center';
+      targetCtx.fillStyle = '#302018';
+      targetCtx.fillText(`${boss.type === 'knight' ? '🛡️' : '👹'} ${boss.name}`, sx + w / 2 + 1, sy - 22);
+      targetCtx.fillStyle = '#F1C40F';
+      targetCtx.fillText(`${boss.type === 'knight' ? '🛡️' : '👹'} ${boss.name}`, sx + w / 2, sy - 23);
+
+      if (boss.waves && boss.waves.length > 1) {
+        const totalW = 64;
+        const hpRatio = Math.max(0, (boss.waves.length - boss.waveIndex) / boss.waves.length);
+        targetCtx.fillStyle = '#1C1410';
+        targetCtx.fillRect(sx - 1, sy - 16, totalW + 2, 7);
+        targetCtx.fillStyle = '#E74C3C';
+        targetCtx.fillRect(sx, sy - 15, Math.round(totalW * hpRatio), 5);
+      }
+      targetCtx.restore();
+    }
+
+    function drawEnergyBeam(targetCtx, beam, camX) {
+      const x1 = beam.fromX - camX;
+      const y1 = beam.fromY;
+      const x2 = beam.toX - camX;
+      const y2 = beam.toY;
+      const alpha = Math.min(1, beam.timer / 20);
+
+      targetCtx.save();
+      targetCtx.globalAlpha = alpha;
+      targetCtx.strokeStyle = '#F1C40F';
+      targetCtx.lineWidth = 18;
+      targetCtx.beginPath();
+      targetCtx.moveTo(x1, y1);
+      targetCtx.lineTo(x2, y2);
+      targetCtx.stroke();
+
+      targetCtx.strokeStyle = '#FFFFFF';
+      targetCtx.lineWidth = 7;
+      targetCtx.beginPath();
+      targetCtx.moveTo(x1, y1);
+      targetCtx.lineTo(x2, y2);
+      targetCtx.stroke();
       targetCtx.restore();
     }
 
@@ -1478,35 +1219,23 @@
       const size = 42;
 
       targetCtx.save();
-      // Outer Dark Border
       targetCtx.fillStyle = '#302018';
       targetCtx.fillRect(sx, sy, size, size);
 
       if (!block.solved) {
-        // Sparkling Gold '?' Block
         targetCtx.fillStyle = '#F1C40F';
         targetCtx.fillRect(sx + 3, sy + 3, size - 6, size - 6);
-        // Inner bevel
         targetCtx.fillStyle = '#F9E79F';
         targetCtx.fillRect(sx + 3, sy + 3, size - 6, 4);
         targetCtx.fillStyle = '#C89828';
         targetCtx.fillRect(sx + 3, sy + size - 7, size - 6, 4);
 
-        // Corner rivets
-        targetCtx.fillStyle = '#302018';
-        targetCtx.fillRect(sx + 6, sy + 6, 3, 3);
-        targetCtx.fillRect(sx + size - 9, sy + 6, 3, 3);
-        targetCtx.fillRect(sx + 6, sy + size - 9, 3, 3);
-        targetCtx.fillRect(sx + size - 9, sy + size - 9, 3, 3);
-
-        // '?' Glyph
         targetCtx.fillStyle = '#302018';
         targetCtx.font = 'bold 20px "Press Start 2P", monospace';
         targetCtx.textAlign = 'center';
         targetCtx.textBaseline = 'middle';
         targetCtx.fillText('?', sx + size / 2 + 1, sy + size / 2 + 2);
       } else {
-        // Opened Stone/Metal Block
         targetCtx.fillStyle = block.wasCorrect ? '#7F8C8D' : '#922B21';
         targetCtx.fillRect(sx + 3, sy + 3, size - 6, size - 6);
         targetCtx.fillStyle = '#302018';
@@ -1524,27 +1253,23 @@
       const poleH = 150;
 
       targetCtx.save();
-      // Base pedestal
       targetCtx.fillStyle = '#302018';
       targetCtx.fillRect(sx - 14, sy - 16, 36, 16);
       targetCtx.fillStyle = '#F1C40F';
       targetCtx.fillRect(sx - 11, sy - 13, 30, 10);
 
-      // Flagpole
       targetCtx.fillStyle = '#ECF0F1';
       targetCtx.fillRect(sx, sy - poleH, 8, poleH - 16);
       targetCtx.strokeStyle = '#302018';
       targetCtx.lineWidth = 3;
       targetCtx.strokeRect(sx, sy - poleH, 8, poleH - 16);
 
-      // Gold orb on top
       targetCtx.fillStyle = '#F1C40F';
       targetCtx.beginPath();
       targetCtx.arc(sx + 4, sy - poleH - 6, 9, 0, Math.PI * 2);
       targetCtx.fill();
       targetCtx.stroke();
 
-      // Waving Pennant Flag
       const wave = Math.sin(animFrame * 0.15) * 4;
       targetCtx.fillStyle = '#2ECC71';
       targetCtx.beginPath();
@@ -1554,12 +1279,10 @@
       targetCtx.closePath();
       targetCtx.fill();
       targetCtx.stroke();
-
       targetCtx.restore();
     }
 
-    // Snow particles for Winter theme
-    const snowParticles = Array.from({ length: 55 }, () => ({
+    const snowParticles = Array.from({ length: 45 }, () => ({
       x: Math.random() * 1600,
       y: Math.random() * 900,
       r: 2 + Math.random() * 3,
@@ -1568,14 +1291,27 @@
     }));
 
     function drawThemeBackground(targetCtx, theme, camX, width, height, animFrame) {
-      // Sky Gradient
       const grad = targetCtx.createLinearGradient(0, 0, 0, height);
       grad.addColorStop(0, theme.skyTop);
       grad.addColorStop(1, theme.skyBottom);
       targetCtx.fillStyle = grad;
       targetCtx.fillRect(0, 0, width, height);
 
-      // Weather / Sky Decorations
+      // Sunbeams
+      targetCtx.save();
+      targetCtx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      for (let i = 0; i < 4; i++) {
+        const bx = ((i * 360 - camX * 0.06) % (width + 300) + (width + 300)) % (width + 300) - 100;
+        targetCtx.beginPath();
+        targetCtx.moveTo(bx, 0);
+        targetCtx.lineTo(bx + 110, 0);
+        targetCtx.lineTo(bx + 250, height);
+        targetCtx.lineTo(bx + 120, height);
+        targetCtx.closePath();
+        targetCtx.fill();
+      }
+      targetCtx.restore();
+
       if (theme.weather === 'stars') {
         targetCtx.fillStyle = '#FFF9C4';
         for (let i = 0; i < 45; i++) {
@@ -1584,16 +1320,26 @@
           const twinkle = (animFrame + i * 7) % 40 < 25 ? 3 : 1.5;
           targetCtx.fillRect(sx, sy, twinkle, twinkle);
         }
-        // Crescent Moon
         targetCtx.fillStyle = '#F9E79F';
         targetCtx.beginPath();
         targetCtx.arc(width - 130, 95, 32, 0, Math.PI * 2);
         targetCtx.fill();
-      } else if (theme.weather === 'clouds' || theme.weather === 'snow') {
-        targetCtx.fillStyle = 'rgba(255,255,255,0.85)';
+      } else {
+        // Sun
+        targetCtx.fillStyle = 'rgba(241, 196, 15, 0.25)';
+        targetCtx.beginPath();
+        targetCtx.arc(width - 120, 88, 52, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.fillStyle = '#F1C40F';
+        targetCtx.beginPath();
+        targetCtx.arc(width - 120, 88, 34, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        // Clouds
+        targetCtx.fillStyle = 'rgba(255,255,255,0.88)';
         for (let i = 0; i < 7; i++) {
-          const cx = ((i * 320 - camX * 0.15) % (width + 200) + (width + 200)) % (width + 200) - 100;
-          const cy = 65 + (i % 3) * 45;
+          const cx = ((i * 310 - camX * 0.14) % (width + 200) + (width + 200)) % (width + 200) - 100;
+          const cy = 58 + (i % 3) * 42;
           targetCtx.fillRect(cx, cy, 74, 22);
           targetCtx.fillRect(cx + 14, cy - 12, 46, 16);
         }
@@ -1613,10 +1359,83 @@
           targetCtx.lineTo(hx + 300, height);
           targetCtx.closePath();
           targetCtx.fill();
-        } else {
+          // Pyramid highlight facet
+          targetCtx.fillStyle = 'rgba(255, 255, 255, 0.14)';
           targetCtx.beginPath();
-          targetCtx.arc(hx + 170, height - 60, 175, Math.PI, 0);
+          targetCtx.moveTo(hx + 150, height - 230);
+          targetCtx.lineTo(hx + 225, height);
+          targetCtx.lineTo(hx + 300, height);
+          targetCtx.closePath();
           targetCtx.fill();
+          targetCtx.fillStyle = theme.hillFar;
+        } else if (theme.weather === 'stars') {
+          // Distant Gothic Castle Towers
+          targetCtx.fillRect(hx + 40, height - 250, 56, 200);
+          targetCtx.beginPath();
+          targetCtx.moveTo(hx + 34, height - 250);
+          targetCtx.lineTo(hx + 68, height - 295);
+          targetCtx.lineTo(hx + 102, height - 250);
+          targetCtx.closePath();
+          targetCtx.fill();
+          // Glowing tower window
+          targetCtx.fillStyle = '#F1C40F';
+          targetCtx.fillRect(hx + 62, height - 220, 12, 20);
+          targetCtx.fillStyle = theme.hillFar;
+        } else {
+          // Majestic Mountain Peak with Snow Cap
+          targetCtx.beginPath();
+          targetCtx.moveTo(hx - 20, height);
+          targetCtx.lineTo(hx + 170, height - 250);
+          targetCtx.lineTo(hx + 360, height);
+          targetCtx.closePath();
+          targetCtx.fill();
+
+          targetCtx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+          targetCtx.beginPath();
+          targetCtx.moveTo(hx + 170, height - 250);
+          targetCtx.lineTo(hx + 125, height - 190);
+          targetCtx.lineTo(hx + 155, height - 178);
+          targetCtx.lineTo(hx + 175, height - 194);
+          targetCtx.lineTo(hx + 215, height - 190);
+          targetCtx.closePath();
+          targetCtx.fill();
+          targetCtx.fillStyle = theme.hillFar;
+        }
+      }
+
+      // Flying Birds / Bats in Distance
+      for (let b = 0; b < 5; b++) {
+        const bx = ((b * 340 + animFrame * 1.1 - camX * 0.18) % (width + 160) + (width + 160)) % (width + 160) - 80;
+        const by = 95 + (b % 3) * 34 + Math.sin(animFrame * 0.08 + b) * 6;
+        const wing = Math.sin(animFrame * 0.22 + b * 2) * 5;
+        targetCtx.strokeStyle = theme.weather === 'stars' ? '#9B59B6' : '#302018';
+        targetCtx.lineWidth = 2;
+        targetCtx.beginPath();
+        targetCtx.moveTo(bx - 7, by + wing);
+        targetCtx.lineTo(bx, by);
+        targetCtx.lineTo(bx + 7, by + wing);
+        targetCtx.stroke();
+      }
+
+      // Fluttering Butterflies along the lower area (mirroring the upper flying birds)
+      if (theme.weather !== 'stars' && theme.weather !== 'snow') {
+        const butterflyColors = ['#F7DC6F', '#FF7675', '#74B9FF', '#A29BFE', '#FD79A8', '#55EFC4'];
+        for (let bf = 0; bf < 6; bf++) {
+          const dir = bf % 2 === 0 ? 1 : -1;
+          const bfx = ((bf * 290 + animFrame * 0.85 * dir - camX * 0.55) % (width + 140) + (width + 140)) % (width + 140) - 70;
+          const bfy = height - 115 - (bf % 3) * 26 + Math.sin(animFrame * 0.07 + bf * 1.7) * 11;
+          const flap = Math.abs(Math.sin(animFrame * 0.28 + bf * 2.1)) * 6 + 2;
+          const wingColor = butterflyColors[bf % butterflyColors.length];
+
+          targetCtx.save();
+          // Butterfly wings
+          targetCtx.fillStyle = wingColor;
+          targetCtx.fillRect(Math.round(bfx - flap), Math.round(bfy - 3), Math.round(flap), 6);
+          targetCtx.fillRect(Math.round(bfx + 2), Math.round(bfy - 3), Math.round(flap), 6);
+          // Wing pixel border / detail
+          targetCtx.fillStyle = '#302018';
+          targetCtx.fillRect(Math.round(bfx), Math.round(bfy - 4), 2, 8);
+          targetCtx.restore();
         }
       }
 
@@ -1632,7 +1451,138 @@
         targetCtx.fill();
       }
 
-      // Falling Snow for Winter Theme
+      // Midground Scenery: Rich Theme-Specific Landmarks & Animated Details
+      const propSpan = 340;
+      const startProp = Math.floor((camX * 0.6) / propSpan) - 1;
+      const countProp = Math.ceil(width / propSpan) + 3;
+      for (let i = 0; i < countProp; i++) {
+        const px = (startProp + i) * propSpan - camX * 0.6;
+        const baseY = height - 92;
+        const segIdx = Math.abs(startProp + i);
+
+        if (theme.id === 'meadow') {
+          // Layered pixel tree
+          targetCtx.fillStyle = '#5C3D2E';
+          targetCtx.fillRect(px + 42, baseY - 46, 14, 46);
+          targetCtx.fillStyle = '#1E8449';
+          targetCtx.fillRect(px + 18, baseY - 76, 62, 34);
+          targetCtx.fillStyle = '#2ECC71';
+          targetCtx.fillRect(px + 26, baseY - 94, 46, 26);
+
+          // Wooden fence & blooming wildflowers
+          targetCtx.fillStyle = '#8E5B3E';
+          targetCtx.fillRect(px + 104, baseY - 18, 66, 5);
+          targetCtx.fillRect(px + 112, baseY - 26, 6, 26);
+          targetCtx.fillRect(px + 152, baseY - 26, 6, 26);
+
+          const flowerColors = ['#F1C40F', '#E74C3C', '#FFFFFF', '#FF69B4'];
+          for (let f = 0; f < 4; f++) {
+            targetCtx.fillStyle = '#1E8449';
+            targetCtx.fillRect(px + 116 + f * 14, baseY - 8, 3, 8);
+            targetCtx.fillStyle = flowerColors[f];
+            targetCtx.fillRect(px + 114 + f * 14, baseY - 12, 7, 5);
+          }
+
+          // Fluttering Butterfly
+          const bfx = px + 140 + Math.sin(animFrame * 0.05 + i) * 26;
+          const bfy = baseY - 38 + Math.cos(animFrame * 0.09 + i) * 10;
+          const wingOpen = Math.abs(Math.sin(animFrame * 0.3 + i)) * 5 + 2;
+          targetCtx.fillStyle = '#F7DC6F';
+          targetCtx.fillRect(bfx - wingOpen, bfy, wingOpen, 5);
+          targetCtx.fillRect(bfx + 1, bfy, wingOpen, 5);
+
+          // Spinning Windmill on alternate segments
+          if (segIdx % 2 === 0) {
+            const wx = px + 230;
+            targetCtx.fillStyle = '#F3E5C2';
+            targetCtx.fillRect(wx - 16, baseY - 76, 32, 76);
+            targetCtx.fillStyle = '#A83020';
+            targetCtx.beginPath();
+            targetCtx.moveTo(wx - 20, baseY - 76);
+            targetCtx.lineTo(wx, baseY - 98);
+            targetCtx.lineTo(wx + 20, baseY - 76);
+            targetCtx.closePath();
+            targetCtx.fill();
+
+            targetCtx.save();
+            targetCtx.translate(wx, baseY - 68);
+            targetCtx.rotate(animFrame * 0.025);
+            targetCtx.fillStyle = '#302018';
+            targetCtx.fillRect(-34, -3, 68, 6);
+            targetCtx.fillRect(-3, -34, 6, 68);
+            targetCtx.restore();
+          }
+        } else if (theme.id === 'sunset') {
+          // Saguaro Cactus & Desert Ruins
+          targetCtx.fillStyle = '#1E8449';
+          targetCtx.fillRect(px + 50, baseY - 54, 12, 54);
+          targetCtx.fillRect(px + 38, baseY - 38, 12, 8);
+          targetCtx.fillRect(px + 38, baseY - 48, 6, 16);
+          targetCtx.fillRect(px + 62, baseY - 32, 12, 8);
+          targetCtx.fillRect(px + 68, baseY - 44, 6, 18);
+
+          // Ancient Sandstone Archway
+          targetCtx.fillStyle = '#9C640C';
+          targetCtx.fillRect(px + 180, baseY - 68, 16, 68);
+          targetCtx.fillRect(px + 244, baseY - 68, 16, 68);
+          targetCtx.fillRect(px + 174, baseY - 80, 92, 14);
+        } else if (theme.id === 'castle') {
+          // Castle Battlements, Banners & Flickering Torches
+          targetCtx.fillStyle = '#2C304D';
+          targetCtx.fillRect(px + 40, baseY - 82, 48, 82);
+          targetCtx.fillRect(px + 40, baseY - 94, 12, 12);
+          targetCtx.fillRect(px + 58, baseY - 94, 12, 12);
+          targetCtx.fillRect(px + 76, baseY - 94, 12, 12);
+
+          // Royal Crimson Banner
+          targetCtx.fillStyle = '#C0392B';
+          targetCtx.fillRect(px + 56, baseY - 72, 16, 38);
+          targetCtx.fillStyle = '#F1C40F';
+          targetCtx.fillRect(px + 61, baseY - 62, 6, 12);
+
+          // Flickering Wall Torch
+          const flicker = Math.sin(animFrame * 0.35 + i) * 3;
+          targetCtx.fillStyle = '#5C3D2E';
+          targetCtx.fillRect(px + 165, baseY - 42, 6, 42);
+          targetCtx.fillStyle = '#E67E22';
+          targetCtx.beginPath();
+          targetCtx.arc(px + 168, baseY - 46, 8 + flicker * 0.4, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.fillStyle = '#F1C40F';
+          targetCtx.beginPath();
+          targetCtx.arc(px + 168, baseY - 46, 4, 0, Math.PI * 2);
+          targetCtx.fill();
+        } else if (theme.id === 'winter') {
+          // Snow-covered Pine Tree & Sparkling Ice Crystals
+          targetCtx.fillStyle = '#5C3D2E';
+          targetCtx.fillRect(px + 54, baseY - 24, 12, 24);
+          targetCtx.fillStyle = '#1B4F72';
+          targetCtx.beginPath();
+          targetCtx.moveTo(px + 24, baseY - 22);
+          targetCtx.lineTo(px + 60, baseY - 88);
+          targetCtx.lineTo(px + 96, baseY - 22);
+          targetCtx.closePath();
+          targetCtx.fill();
+          // Snow cap on pine
+          targetCtx.fillStyle = '#FFFFFF';
+          targetCtx.beginPath();
+          targetCtx.moveTo(px + 42, baseY - 56);
+          targetCtx.lineTo(px + 60, baseY - 88);
+          targetCtx.lineTo(px + 78, baseY - 56);
+          targetCtx.closePath();
+          targetCtx.fill();
+
+          // Glowing Ice Crystal Cluster
+          targetCtx.fillStyle = '#5DADE2';
+          targetCtx.beginPath();
+          targetCtx.moveTo(px + 185, baseY);
+          targetCtx.lineTo(px + 195, baseY - 34);
+          targetCtx.lineTo(px + 205, baseY);
+          targetCtx.closePath();
+          targetCtx.fill();
+        }
+      }
+
       if (theme.weather === 'snow') {
         targetCtx.fillStyle = '#FFFFFF';
         snowParticles.forEach(p => {
@@ -1653,11 +1603,9 @@
       const h = Math.max(plat.h, canvasHeight - sy + 40);
 
       targetCtx.save();
-      // Main dirt/brick body
       targetCtx.fillStyle = theme.groundMain;
       targetCtx.fillRect(sx, sy, w, h);
 
-      // Retro brick/earth pixel pattern
       targetCtx.fillStyle = theme.groundDark;
       for (let bx = sx + 8; bx < sx + w - 12; bx += 32) {
         for (let by = sy + 24; by < sy + h; by += 28) {
@@ -1665,24 +1613,392 @@
         }
       }
 
-      // Top Grass / Snow / Sandstone Cap
       targetCtx.fillStyle = theme.groundTop;
       targetCtx.fillRect(sx, sy, w, 16);
       targetCtx.fillStyle = theme.groundTopEdge;
       targetCtx.fillRect(sx, sy + 14, w, 5);
 
-      // Crisp Dark Pixel Outline
       targetCtx.strokeStyle = '#302018';
       targetCtx.lineWidth = 3;
       targetCtx.strokeRect(sx, sy, w, h);
       targetCtx.restore();
     }
 
+    function drawChapterIntroCutscene(targetCtx, width, height, animFrame) {
+      const levelDef = LEVELS[gameState.currentLevelIdx] || LEVELS[0];
+      const scene = levelDef.introSceneType || 'valley';
+      const theme = getActiveThemeObj();
+      const progress = Math.min(1, gameState.introTimer / Math.max(1, gameState.introDuration));
+      const secsLeft = Math.max(1, Math.ceil((gameState.introDuration - gameState.introTimer) / 60));
+      const floorY = height - 135;
+
+      // Dynamic camera pan & zoom pulse for cinematic feel
+      const panCam = progress * 420;
+      drawThemeBackground(targetCtx, theme, panCam, width, height, animFrame);
+
+      // Ground
+      targetCtx.fillStyle = theme.groundMain;
+      targetCtx.fillRect(0, floorY, width, height - floorY);
+      targetCtx.fillStyle = theme.groundTop;
+      targetCtx.fillRect(0, floorY, width, 16);
+
+      // Helper for pixel villager NPCs
+      const drawVillager = (vx, vy, shirtCol, angry, frame) => {
+        const bounce = angry ? Math.abs(Math.sin(frame * 0.35)) * 4 : Math.sin(frame * 0.08) * 1.5;
+        targetCtx.fillStyle = '#302018';
+        targetCtx.fillRect(vx, vy - 30 - bounce, 18, 30);
+        targetCtx.fillStyle = shirtCol;
+        targetCtx.fillRect(vx + 2, vy - 18 - bounce, 14, 14);
+        targetCtx.fillStyle = '#FAD7A0';
+        targetCtx.fillRect(vx + 3, vy - 28 - bounce, 12, 10);
+        if (angry) {
+          targetCtx.fillStyle = '#E74C3C';
+          targetCtx.fillRect(vx + 6, vy - 40 - bounce, 6, 8);
+        } else {
+          targetCtx.fillStyle = '#2ECC71';
+          targetCtx.fillRect(vx + 6, vy - 38 - bounce, 6, 5);
+        }
+      };
+
+      let captionText = levelDef.introCaption;
+
+      if (scene === 'valley') {
+        // ACT 1 (0-33%): Peaceful Valley & Glowing Kristal Garuda
+        // ACT 2 (33-66%): Dark Wave dims Kristal Garuda & villagers argue
+        // ACT 3 (66-100%): 3 Knowledge Seals appear & Slime Kekacauan blocks path
+        const crystalX = width * 0.52;
+        const crystalY = floorY - 125 + Math.sin(animFrame * 0.08) * 6;
+        const isDimmed = progress > 0.32;
+
+        // Kristal Garuda floating in center sky
+        targetCtx.save();
+        targetCtx.fillStyle = isDimmed ? 'rgba(127, 140, 141, 0.25)' : 'rgba(241, 196, 15, 0.32)';
+        targetCtx.beginPath();
+        targetCtx.arc(crystalX, crystalY, isDimmed ? 28 : 48 + Math.sin(animFrame * 0.15) * 6, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.fillStyle = isDimmed ? '#7F8C8D' : '#F1C40F';
+        targetCtx.beginPath();
+        targetCtx.moveTo(crystalX, crystalY - 26);
+        targetCtx.lineTo(crystalX + 20, crystalY);
+        targetCtx.lineTo(crystalX, crystalY + 26);
+        targetCtx.lineTo(crystalX - 20, crystalY);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.strokeStyle = '#302018';
+        targetCtx.lineWidth = 3;
+        targetCtx.stroke();
+        targetCtx.restore();
+
+        // Villagers reacting to crystal dimming
+        drawVillager(width * 0.42, floorY, '#3498DB', isDimmed, animFrame);
+        drawVillager(width * 0.58, floorY, '#E67E22', isDimmed, animFrame + 10);
+
+        if (progress < 0.33) {
+          captionText = 'Babak 1: Lembah Persatuan hidup damai di bawah cahaya Kristal Garuda...';
+        } else if (progress < 0.66) {
+          captionText = 'Babak 2: Cahaya Kristal Garuda meredup! Warga mulai saling menyalahkan...';
+          // Dark shockwave ring
+          const waveR = ((progress - 0.33) / 0.33) * 240;
+          targetCtx.strokeStyle = 'rgba(155, 89, 182, 0.65)';
+          targetCtx.lineWidth = 5;
+          targetCtx.beginPath();
+          targetCtx.arc(crystalX, crystalY, waveR, 0, Math.PI * 2);
+          targetCtx.stroke();
+        } else {
+          captionText = 'Babak 3: Aktifkan 3 Segel Pengetahuan & hadapi Slime Kekacauan!';
+          // 3 Knowledge Seals descending
+          for (let s = 0; s < 3; s++) {
+            const sx = width * 0.32 + s * 75;
+            const sy = floorY - 82 + Math.sin(animFrame * 0.12 + s) * 4;
+            drawQuestionBlock(targetCtx, { x: sx, y: sy, index: s, solved: false }, 0, animFrame);
+          }
+          drawChapterBoss(targetCtx, { name: 'Slime Kekacauan', type: 'slime', x: width * 0.76, y: floorY - 56 }, 0, animFrame);
+        }
+
+        const heroX = width * 0.10 + Math.min(1, progress * 1.4) * (width * 0.16);
+        const heroState = progress < 0.7 ? 'run' : 'idle';
+        drawPixelCharacter(targetCtx, getActiveCharObj(), heroX, floorY - 46, 42, 46, 1, heroState, animFrame, false);
+
+      } else if (scene === 'ravine') {
+        // ACT 1 (0-33%): Hero approaches ancient ravine bridge
+        // ACT 2 (33-66%): Shadow energy shatters bridge planks into the abyss
+        // ACT 3 (66-100%): 4 Pillars of Virtue rise & Ksatria Egoisme stands guard
+        const gapLeft = width * 0.42;
+        const gapRight = width * 0.64;
+        targetCtx.fillStyle = '#140C08';
+        targetCtx.fillRect(gapLeft, floorY, gapRight - gapLeft, height - floorY);
+
+        if (progress < 0.35) {
+          captionText = 'Babak 1: Memasuki Jurang Tantangan, penghubung dua desa kuno...';
+          // Intact wooden bridge
+          targetCtx.fillStyle = '#8E5B3E';
+          targetCtx.fillRect(gapLeft, floorY, gapRight - gapLeft, 14);
+        } else if (progress < 0.68) {
+          captionText = 'Babak 2: Bayangan Perpecahan memutus jembatan antardesa akibat egoisme!';
+          const fallY = ((progress - 0.35) / 0.33) * 140;
+          targetCtx.fillStyle = '#8E5B3E';
+          targetCtx.fillRect(gapLeft + 10, floorY + fallY, 45, 12);
+          targetCtx.fillRect(gapRight - 55, floorY + fallY * 1.2, 45, 12);
+        } else {
+          captionText = 'Babak 3: Aktifkan 4 Pilar Kebajikan & taklukkan Ksatria Egoisme!';
+          for (let p = 0; p < 4; p++) {
+            const px = width * 0.25 + p * 54;
+            const py = floorY - 88 + Math.sin(animFrame * 0.12 + p) * 4;
+            drawQuestionBlock(targetCtx, { x: px, y: py, index: p, solved: false }, 0, animFrame);
+          }
+          drawChapterBoss(targetCtx, { name: 'Ksatria Egoisme', type: 'knight', x: gapRight + 36, y: floorY - 56 }, 0, animFrame);
+        }
+
+        const heroX = Math.min(gapLeft - 62, width * 0.08 + progress * (width * 0.35));
+        drawPixelCharacter(targetCtx, getActiveCharObj(), heroX, floorY - 46, 42, 46, 1, progress < 0.35 ? 'run' : 'idle', animFrame, false);
+
+      } else {
+        // Chapter 3 Fortress Cutscene
+        // ACT 1 (0-33%): Dark Fortress gates loom under stormy aura
+        // ACT 2 (33-66%): Bayangan Perpecahan seals 5 Pancasila Crystals
+        // ACT 3 (66-100%): Hero prepares for final battle
+        const bossX = width * 0.68;
+        drawChapterBoss(targetCtx, { name: 'Bayangan Perpecahan', type: 'shadow', x: bossX, y: floorY - 62 }, 0, animFrame);
+
+        if (progress < 0.33) {
+          captionText = 'Babak 1: Tiba di Benteng Terakhir, pusat kekuatan gelap Bayangan Perpecahan...';
+        } else if (progress < 0.66) {
+          captionText = 'Babak 2: Bayangan Perpecahan mengunci 5 Kristal Pancasila di dalam benteng!';
+          for (let k = 0; k < 5; k++) {
+            const ang = animFrame * 0.06 + (k * Math.PI * 2) / 5;
+            const kx = bossX + 31 + Math.cos(ang) * 65;
+            const ky = floorY - 40 + Math.sin(ang) * 32;
+            targetCtx.fillStyle = '#F1C40F';
+            targetCtx.beginPath();
+            targetCtx.arc(kx, ky, 7, 0, Math.PI * 2);
+            targetCtx.fill();
+          }
+        } else {
+          captionText = 'Babak 3: Pulihkan 5 Kristal Pancasila dan kalahkan Bayangan Perpecahan!';
+          for (let b = 0; b < 5; b++) {
+            const bx = width * 0.24 + b * 48;
+            const by = floorY - 86 + Math.sin(animFrame * 0.12 + b) * 4;
+            drawQuestionBlock(targetCtx, { x: bx, y: by, index: b, solved: false }, 0, animFrame);
+          }
+        }
+
+        const heroX = width * 0.10 + Math.min(1, progress * 1.3) * (width * 0.12);
+        drawPixelCharacter(targetCtx, getActiveCharObj(), heroX, floorY - 46, 42, 46, 1, progress < 0.5 ? 'run' : 'idle', animFrame, false);
+      }
+
+      // Cinema Bars & Progress Bar
+      targetCtx.fillStyle = '#140E0B';
+      targetCtx.fillRect(0, 0, width, 48);
+      targetCtx.fillRect(0, height - 52, width, 52);
+
+      targetCtx.fillStyle = '#302018';
+      targetCtx.fillRect(0, 48, width, 5);
+      targetCtx.fillStyle = '#F1C40F';
+      targetCtx.fillRect(0, 48, Math.round(width * progress), 5);
+
+      targetCtx.fillStyle = '#F1C40F';
+      targetCtx.font = 'bold 11px "Press Start 2P", monospace';
+      targetCtx.textAlign = 'center';
+      targetCtx.fillText(`🎬 PROLOG ${levelDef.chapterTag} — ${levelDef.name.toUpperCase()} (${secsLeft}s)`, width / 2, 29);
+
+      targetCtx.fillStyle = '#FDF6E3';
+      targetCtx.font = 'bold 13px "Plus Jakarta Sans", sans-serif';
+      targetCtx.fillText(`${captionText}  [Klik / Spasi: Lewati]`, width / 2, height - 20);
+    }
+
+    function drawBossDefeatCutscene(targetCtx, width, height, animFrame) {
+      const levelDef = LEVELS[gameState.currentLevelIdx] || LEVELS[0];
+      const boss = gameState.boss;
+      const floorY = height - 135;
+      const elapsed = gameState.cutsceneDuration - gameState.cutsceneTimer;
+      const progress = Math.min(1, elapsed / Math.max(1, gameState.cutsceneDuration));
+      const secsLeft = Math.max(1, Math.ceil(gameState.cutsceneTimer / 60));
+
+      // Dramatic Radial Backdrop shifting from dark purple to golden dawn as progress grows
+      const grad = targetCtx.createRadialGradient(width / 2, height / 2, 40, width / 2, height / 2, width * 0.78);
+      grad.addColorStop(0, progress > 0.6 ? '#6E471B' : '#3D2352');
+      grad.addColorStop(1, '#120C1C');
+      targetCtx.fillStyle = grad;
+      targetCtx.fillRect(0, 0, width, height);
+
+      // Rising golden particles across all 45 seconds
+      for (let i = 0; i < 24; i++) {
+        const px = ((i * 97 + animFrame * 0.5) % width);
+        const py = height - 140 - ((animFrame * (1.2 + (i % 3) * 0.4) + i * 43) % (height - 180));
+        targetCtx.fillStyle = i % 2 === 0 ? '#F1C40F' : '#FFFFFF';
+        targetCtx.fillRect(px, py, 4, 4);
+      }
+
+      // Floor
+      targetCtx.fillStyle = '#2C1E16';
+      targetCtx.fillRect(0, floorY, width, height - floorY);
+      targetCtx.fillStyle = '#F1C40F';
+      targetCtx.fillRect(0, floorY, width, 8);
+
+      // Hero Victory Pose on Left
+      const heroX = width * 0.22;
+      drawPixelCharacter(targetCtx, getActiveCharObj(), heroX, floorY - 58, 52, 58, 1, 'idle', animFrame, false);
+
+      // Act 1 (0 - 30%): Boss shakes and dissolves in golden burst
+      // Act 2 (30% - 70%): Chapter-specific Story Restoration (Villagers reunite / Bridge rebuilds / 5 Crystals merge into Garuda)
+      // Act 3 (70% - 100%): Radiant Light Pillar & Path to Flag Opens
+      const bossX = width * 0.68;
+      const bossY = floorY - 72;
+      const fadeAlpha = Math.max(0, 1 - progress * 3.2);
+
+      if (fadeAlpha > 0.02 && boss) {
+        targetCtx.save();
+        targetCtx.globalAlpha = fadeAlpha;
+        const shakeX = Math.sin(animFrame * 1.5) * 9;
+        drawChapterBoss(targetCtx, { ...boss, x: bossX + shakeX, y: bossY, waves: null }, 0, animFrame);
+        targetCtx.restore();
+      }
+
+      // Radiant Pillar of Light
+      const beamAlpha = Math.min(0.88, progress * 2.0);
+      targetCtx.save();
+      targetCtx.globalAlpha = beamAlpha;
+      const beamGrad = targetCtx.createLinearGradient(0, floorY, 0, 48);
+      beamGrad.addColorStop(0, '#FFFFFF');
+      beamGrad.addColorStop(0.5, '#F1C40F');
+      beamGrad.addColorStop(1, 'rgba(241, 196, 15, 0)');
+      targetCtx.fillStyle = beamGrad;
+      const beamW = 76 + Math.sin(animFrame * 0.2) * 16;
+      targetCtx.fillRect(bossX + 31 - beamW / 2, 48, beamW, floorY - 48);
+      targetCtx.restore();
+
+      let storyCaption = `Cahaya ${levelDef.chapterTag} kembali bersinar terang!`;
+
+      if (gameState.currentLevelIdx === 0) {
+        // Chapter 1: Cahaya Persatuan restored & villagers reconcile
+        const cx = width * 0.5;
+        const cy = height * 0.34 + Math.sin(animFrame * 0.08) * 5;
+        targetCtx.fillStyle = 'rgba(241, 196, 15, 0.35)';
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy, 46 + Math.sin(animFrame * 0.14) * 6, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.fillStyle = '#F1C40F';
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx, cy - 28);
+        targetCtx.lineTo(cx + 22, cy);
+        targetCtx.lineTo(cx, cy + 28);
+        targetCtx.lineTo(cx - 22, cy);
+        targetCtx.closePath();
+        targetCtx.fill();
+
+        if (progress < 0.33) {
+          storyCaption = 'Babak 1: Slime Kekacauan lenyap terkena cahaya pengetahuan Pancasila!';
+        } else if (progress < 0.68) {
+          storyCaption = 'Babak 2: Cahaya Persatuan kembali menyala, warga Lembah Persatuan kembali rukun!';
+          // Two reconciled villagers celebrating
+          const hop = Math.abs(Math.sin(animFrame * 0.2)) * 6;
+          targetCtx.fillStyle = '#3498DB';
+          targetCtx.fillRect(width * 0.43, floorY - 24 - hop, 16, 24);
+          targetCtx.fillStyle = '#2ECC71';
+          targetCtx.fillRect(width * 0.54, floorY - 24 - hop, 16, 24);
+        } else {
+          storyCaption = 'Babak 3: Gerbang menuju Jurang Tantangan terbuka! Sentuh bendera di depan!';
+        }
+      } else if (gameState.currentLevelIdx === 1) {
+        // Chapter 2: Ksatria Egoisme realizes his mistake & Golden Bridge of Unity rebuilds
+        const bridgeW = Math.min(220, Math.max(0, (progress - 0.25) * 320));
+        if (bridgeW > 0) {
+          targetCtx.fillStyle = '#F1C40F';
+          targetCtx.fillRect(width * 0.38, floorY - 4, bridgeW, 12);
+          targetCtx.strokeStyle = '#302018';
+          targetCtx.lineWidth = 2;
+          targetCtx.strokeRect(width * 0.38, floorY - 4, bridgeW, 12);
+        }
+        if (progress < 0.33) {
+          storyCaption = 'Babak 1: Ksatria Egoisme tersadar bahwa kekuatan sejati lahir dari kerja sama!';
+        } else if (progress < 0.68) {
+          storyCaption = 'Babak 2: Cahaya Kemanusiaan & Persatuan membangun kembali jembatan antardesa!';
+        } else {
+          storyCaption = 'Babak 3: Jalan menuju Benteng Terakhir kini terbuka lebar!';
+        }
+      } else {
+        // Chapter 3: 5 Pancasila Crystals orbit and fuse to awaken Golden Kristal Garuda
+        const cx = width * 0.5;
+        const cy = height * 0.34;
+        const crystalColors = ['#F1C40F', '#E74C3C', '#2ECC71', '#3498DB', '#FFFFFF'];
+        for (let i = 0; i < 5; i++) {
+          const ang = animFrame * 0.06 + (i * Math.PI * 2) / 5;
+          const dist = Math.max(14, (1 - Math.min(1, progress * 1.4)) * 145);
+          const kx = cx + Math.cos(ang) * dist;
+          const ky = cy + Math.sin(ang) * dist * 0.55;
+          targetCtx.fillStyle = crystalColors[i];
+          targetCtx.beginPath();
+          targetCtx.arc(kx, ky, 10, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+
+        // Golden Wings & Kristal Garuda
+        const wingSpan = 42 + Math.sin(animFrame * 0.14) * 8;
+        targetCtx.fillStyle = 'rgba(241, 196, 15, 0.35)';
+        targetCtx.beginPath();
+        targetCtx.arc(cx, cy, 56 + Math.sin(animFrame * 0.15) * 8, 0, Math.PI * 2);
+        targetCtx.fill();
+
+        targetCtx.fillStyle = '#F7DC6F';
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx - 18, cy);
+        targetCtx.lineTo(cx - 18 - wingSpan, cy - 22);
+        targetCtx.lineTo(cx - 18 - wingSpan * 0.7, cy + 16);
+        targetCtx.closePath();
+        targetCtx.fill();
+
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx + 18, cy);
+        targetCtx.lineTo(cx + 18 + wingSpan, cy - 22);
+        targetCtx.lineTo(cx + 18 + wingSpan * 0.7, cy + 16);
+        targetCtx.closePath();
+        targetCtx.fill();
+
+        targetCtx.fillStyle = '#F1C40F';
+        targetCtx.beginPath();
+        targetCtx.moveTo(cx, cy - 36);
+        targetCtx.lineTo(cx + 26, cy);
+        targetCtx.lineTo(cx, cy + 36);
+        targetCtx.lineTo(cx - 26, cy);
+        targetCtx.closePath();
+        targetCtx.fill();
+
+        if (progress < 0.33) {
+          storyCaption = 'Babak 1: Bayangan Perpecahan hancur berkeping-keping!';
+        } else if (progress < 0.68) {
+          storyCaption = 'Babak 2: Kelima Kristal Pancasila bersatu membangkitkan Kristal Garuda!';
+        } else {
+          storyCaption = 'Babak 3: Seluruh negeri kembali damai dalam cahaya Bhinneka Tunggal Ika!';
+        }
+      }
+
+      // Cinema Bars & Progress Bar
+      targetCtx.fillStyle = '#140E0B';
+      targetCtx.fillRect(0, 0, width, 48);
+      targetCtx.fillRect(0, height - 52, width, 52);
+
+      targetCtx.fillStyle = '#302018';
+      targetCtx.fillRect(0, 48, width, 5);
+      targetCtx.fillStyle = '#2ECC71';
+      targetCtx.fillRect(0, 48, Math.round(width * progress), 5);
+
+      targetCtx.fillStyle = '#F1C40F';
+      targetCtx.font = 'bold 11px "Press Start 2P", monospace';
+      targetCtx.textAlign = 'center';
+      targetCtx.fillText(`★ ${boss ? boss.name.toUpperCase() : 'BOS'} DIKALAHKAN! (${secsLeft}s) ★`, width / 2, 29);
+
+      targetCtx.fillStyle = '#FDF6E3';
+      targetCtx.font = 'bold 13px "Plus Jakarta Sans", sans-serif';
+      targetCtx.fillText(`${storyCaption}  [Klik / Spasi: Lewati]`, width / 2, height - 20);
+    }
+
     /*************************************************************************
-     * 5. GAMEPLAY STATE & ENGINE LOOP
+     * 5. GAMEPLAY STATE & PHYSICS LOOP
      *************************************************************************/
     const gameState = {
-      mode: 'start', // 'start' | 'playing' | 'quiz' | 'paused' | 'result'
+      mode: 'start',
       currentLevelIdx: 0,
       lives: 3,
       maxLives: 3,
@@ -1694,18 +2010,12 @@
       camX: 0,
       irisRadius: 0,
       irisActive: false,
+      introTimer: 0,
+      introDuration: 2700,
+      cutsceneTimer: 0,
+      cutsceneDuration: 2700,
       player: {
-        x: 80,
-        y: 300,
-        w: 38,
-        h: 44,
-        vx: 0,
-        vy: 0,
-        facing: 1,
-        onGround: false,
-        dizzyTimer: 0,
-        safeX: 80,
-        safeY: 300
+        x: 80, y: 300, w: 38, h: 44, vx: 0, vy: 0, facing: 1, onGround: false, dizzyTimer: 0, safeX: 80, safeY: 300
       },
       platforms: [],
       blocks: [],
@@ -1714,8 +2024,9 @@
       flagX: 2500,
       flagY: 390,
       levelWidth: 2700,
-      levelQuestions: [],
       activeBlock: null,
+      boss: null,
+      energyBeam: null,
       quizTimeLeft: 15,
       quizInterval: null
     };
@@ -1733,8 +2044,7 @@
     function spawnFloatingParticles(x, y, color, count = 14) {
       for (let i = 0; i < count; i++) {
         gameState.particles.push({
-          x,
-          y,
+          x, y,
           vx: (Math.random() - 0.5) * 7,
           vy: -2 - Math.random() * 5,
           size: 5 + Math.random() * 4,
@@ -1748,12 +2058,12 @@
       gameState.irisActive = true;
       gameState.irisRadius = Math.hypot(canvas.width, canvas.height);
       const shrink = setInterval(() => {
-        gameState.irisRadius -= 45;
+        gameState.irisRadius -= 55;
         if (gameState.irisRadius <= 0) {
           clearInterval(shrink);
           if (callback) callback();
           const expand = setInterval(() => {
-            gameState.irisRadius += 45;
+            gameState.irisRadius += 55;
             if (gameState.irisRadius >= Math.hypot(canvas.width, canvas.height)) {
               clearInterval(expand);
               gameState.irisActive = false;
@@ -1761,6 +2071,54 @@
           }, 16);
         }
       }, 16);
+    }
+
+    function openChapterStoryDialogue() {
+      const levelDef = LEVELS[gameState.currentLevelIdx] || LEVELS[0];
+      if (Array.isArray(levelDef.storyIntro) && levelDef.storyIntro.length > 0) {
+        openStoryModal({
+          slides: levelDef.storyIntro.map(text => ({
+            speaker: `📜 NARATOR — ${levelDef.chapterTag || 'CHAPTER ' + (gameState.currentLevelIdx + 1)}`,
+            title: levelDef.name,
+            portrait: '📜',
+            pitch: 640,
+            text
+          })),
+          finalBtnText: '▶ MULAI MENJELAJAH',
+          onContinue: () => {
+            gameState.mode = 'playing';
+          }
+        });
+      } else {
+        gameState.mode = 'playing';
+      }
+    }
+
+    function skipChapterIntroCutscene() {
+      if (gameState.mode !== 'intro_cutscene') return;
+      audio.sfxClick();
+      openChapterStoryDialogue();
+    }
+
+    function finishBossDefeatCutscene() {
+      if (gameState.mode !== 'cutscene') return;
+      const levelDef = LEVELS[gameState.currentLevelIdx] || LEVELS[0];
+      const boss = gameState.boss;
+      openStoryModal({
+        slides: [
+          {
+            speaker: `⚡ KEMENANGAN — ${levelDef.chapterTag}`,
+            title: `${boss ? boss.name : 'Penjaga'} Dikalahkan!`,
+            portrait: '✨',
+            pitch: 680,
+            text: `Serangan energi pengetahuan menghancurkan kekuatan gelap <b>${boss ? boss.name : 'Penjaga'}</b>! Segera sentuh bendera di depan untuk menyelesaikan chapter ini!`
+          }
+        ],
+        finalBtnText: '▶ LANJUT KE BENDERA',
+        onContinue: () => {
+          gameState.mode = 'playing';
+        }
+      });
     }
 
     function startLevel(levelIndex, resetCampaignStats = false) {
@@ -1776,68 +2134,154 @@
 
       gameState.lives = 3;
       gameState.camX = 0;
-      gameState.particles = [];
       gameState.levelWidth = levelDef.width;
-      gameState.flagX = levelDef.flagX;
-      gameState.flagY = levelDef.flagY;
+      gameState.particles = [];
 
-      // Scale vertical positions smoothly to virtual screen height
       const baseFloorY = Math.max(350, virtualHeight - 140);
       const yShift = baseFloorY - 420;
 
       gameState.platforms = levelDef.platforms.map(p => ({
-        x: p.x,
-        y: p.y + yShift,
-        w: p.w,
-        h: 350
+        x: p.x, y: p.y + yShift, w: p.w, h: p.h
       }));
 
-      // Pick shuffled questions from user's question bank
-      const shuffled = [...saveData.questions].sort(() => Math.random() - 0.5);
-      gameState.levelQuestions = levelDef.blocks.map((_, i) => shuffled[i % shuffled.length]);
-
+      const chQuestions = (saveData.chapterQuestionsMap && saveData.chapterQuestionsMap[levelIndex]) || levelDef.chapterQuestions;
       gameState.blocks = levelDef.blocks.map((b, idx) => ({
         index: idx,
         x: b.x,
         y: b.y + yShift,
         solved: false,
         wasCorrect: false,
-        questionData: gameState.levelQuestions[idx]
+        isBoss: false,
+        label: `${levelDef.blockLabelPrefix || 'SEGEL PENGETAHUAN'} #${idx + 1}`,
+        questionData: chQuestions[idx % chQuestions.length]
       }));
+
+      gameState.boss = levelDef.boss ? {
+        name: levelDef.boss.name,
+        type: levelDef.boss.type,
+        x: levelDef.boss.x,
+        y: levelDef.boss.y + yShift,
+        dialogue: levelDef.boss.dialogue,
+        waves: levelDef.boss.waves,
+        waveIndex: 0,
+        defeated: false,
+        talked: false
+      } : null;
+      gameState.energyBeam = null;
 
       gameState.enemies = levelDef.enemies.map(e => ({
-        type: e.type,
-        x: e.x,
-        y: e.y + yShift,
-        minX: e.minX,
-        maxX: e.maxX,
-        speed: e.speed,
-        dir: 1
+        type: e.type, x: e.x, y: e.y + yShift, minX: e.minX, maxX: e.maxX, speed: e.speed, dir: 1
       }));
 
+      gameState.flagX = levelDef.flagX;
       gameState.flagY = levelDef.flagY + yShift;
 
       gameState.player = {
         x: 70,
-        y: gameState.platforms[0].y - 50,
+        y: gameState.platforms[0].y - 44 + 1,
         w: 38,
         h: 44,
         vx: 0,
         vy: 0,
         facing: 1,
-        onGround: false,
+        onGround: true,
         dizzyTimer: 0,
         safeX: 70,
-        safeY: gameState.platforms[0].y - 50
+        safeY: gameState.platforms[0].y - 44 + 1
       };
 
       hideAllOverlays();
       document.getElementById('hud-bar').classList.remove('hidden');
       document.getElementById('touch-controls').classList.remove('hidden');
-      gameState.mode = 'playing';
       audio.setUrgentTempo(false);
       audio.startBGM();
       updateHUD();
+
+      // Play Chapter Intro Cutscene first (45 seconds), then open RPG Story Dialogue
+      gameState.mode = 'intro_cutscene';
+      gameState.introTimer = 0;
+      gameState.introDuration = 2700;
+    }
+
+    let storyState = {
+      slides: [], currentIndex: 0, charIndex: 0, isTyping: false, timer: null, finalBtnText: '▶ LANJUTKAN', onContinue: null
+    };
+
+    function openStoryModal({ slides, finalBtnText, onContinue }) {
+      clearInterval(storyState.timer);
+      gameState.mode = 'story';
+      keys.left = keys.right = keys.jump = false;
+
+      storyState = {
+        slides: slides || [],
+        currentIndex: 0,
+        charIndex: 0,
+        isTyping: false,
+        timer: null,
+        finalBtnText: finalBtnText || '▶ LANJUTKAN',
+        onContinue
+      };
+
+      document.getElementById('modal-story').classList.remove('hidden');
+      renderStorySlide(0);
+    }
+
+    function renderStorySlide(index) {
+      clearInterval(storyState.timer);
+      const slide = storyState.slides[index];
+      if (!slide) return;
+
+      storyState.currentIndex = index;
+      storyState.charIndex = 0;
+      storyState.isTyping = true;
+
+      document.getElementById('story-speaker-badge').textContent = slide.speaker || '📜 NARATOR';
+      document.getElementById('story-title').textContent = slide.title || '';
+      document.getElementById('story-portrait').textContent = slide.portrait || '📜';
+      document.getElementById('story-page-indicator').textContent = `${index + 1} / ${storyState.slides.length}`;
+
+      const textEl = document.getElementById('story-typed-text');
+      const btn = document.getElementById('btn-story-continue');
+      textEl.innerHTML = '';
+      btn.textContent = 'SKIP ⏭';
+
+      const plainText = slide.text.replace(/<[^>]*>/g, '');
+      storyState.timer = setInterval(() => {
+        storyState.charIndex++;
+        textEl.textContent = plainText.slice(0, storyState.charIndex);
+        if (storyState.charIndex % 3 === 0 && plainText[storyState.charIndex - 1] !== ' ') {
+          audio.sfxTypeBeep(slide.pitch || 620);
+        }
+        if (storyState.charIndex >= plainText.length) {
+          finishCurrentStorySlide();
+        }
+      }, 24);
+    }
+
+    function finishCurrentStorySlide() {
+      clearInterval(storyState.timer);
+      const slide = storyState.slides[storyState.currentIndex];
+      if (!slide) return;
+      storyState.isTyping = false;
+      document.getElementById('story-typed-text').innerHTML = slide.text;
+      const isLast = storyState.currentIndex >= storyState.slides.length - 1;
+      document.getElementById('btn-story-continue').textContent = isLast ? storyState.finalBtnText : 'LANJUT ▶';
+    }
+
+    function advanceStoryDialogue() {
+      if (gameState.mode !== 'story') return;
+      if (storyState.isTyping) {
+        finishCurrentStorySlide();
+        return;
+      }
+      audio.sfxClick();
+      if (storyState.currentIndex + 1 < storyState.slides.length) {
+        renderStorySlide(storyState.currentIndex + 1);
+      } else {
+        clearInterval(storyState.timer);
+        document.getElementById('modal-story').classList.add('hidden');
+        if (storyState.onContinue) storyState.onContinue();
+      }
     }
 
     function realignLevelVerticalLayout() {
@@ -1850,13 +2294,13 @@
       gameState.platforms.forEach((p, idx) => { p.y = levelDef.platforms[idx].y + newYShift; });
       gameState.blocks.forEach((b, idx) => { b.y = levelDef.blocks[idx].y + newYShift; });
       gameState.enemies.forEach((e, idx) => { e.y = levelDef.enemies[idx].y + newYShift; });
+      if (gameState.boss && levelDef.boss) gameState.boss.y = levelDef.boss.y + newYShift;
       gameState.flagY = levelDef.flagY + newYShift;
       gameState.player.y += deltaY;
       gameState.player.safeY += deltaY;
     }
 
     function updateHUD() {
-      // 1. Enlarged Hearts (38px)
       const heartsContainer = document.getElementById('hud-hearts');
       heartsContainer.innerHTML = '';
       for (let i = 0; i < gameState.maxLives; i++) {
@@ -1872,10 +2316,9 @@
         `;
       }
 
-      document.getElementById('hud-player-name').textContent = saveData.playerName.toUpperCase();
-      document.getElementById('hud-level-badge').textContent = `LV. ${gameState.currentLevelIdx + 1}`;
+      document.getElementById('hud-player-name').textContent = (saveData.playerName || 'PLAYER 1').toUpperCase();
+      document.getElementById('hud-level-badge').textContent = `CH. ${gameState.currentLevelIdx + 1}`;
 
-      // 2. Enlarged Progress Boxes (34px)
       const progContainer = document.getElementById('hud-progress');
       progContainer.innerHTML = '';
       const nextUnsolvedIdx = gameState.blocks.findIndex(b => !b.solved);
@@ -1894,11 +2337,26 @@
         progContainer.appendChild(div);
       });
 
-      // 3. Coins Display
       document.getElementById('hud-coins').textContent = String(saveData.coins).padStart(5, '0');
     }
 
     function updatePhysics() {
+      if (gameState.mode === 'intro_cutscene') {
+        gameState.introTimer++;
+        if (gameState.introTimer >= gameState.introDuration) {
+          openChapterStoryDialogue();
+        }
+        return;
+      }
+
+      if (gameState.mode === 'cutscene') {
+        gameState.cutsceneTimer--;
+        if (gameState.cutsceneTimer <= 0) {
+          finishBossDefeatCutscene();
+        }
+        return;
+      }
+
       if (gameState.mode !== 'playing') return;
 
       const p = gameState.player;
@@ -1910,16 +2368,9 @@
         p.dizzyTimer--;
         p.vx *= 0.9;
       } else {
-        if (keys.left) {
-          p.vx = -moveSpeed;
-          p.facing = -1;
-        } else if (keys.right) {
-          p.vx = moveSpeed;
-          p.facing = 1;
-        } else {
-          p.vx *= 0.78;
-          if (Math.abs(p.vx) < 0.2) p.vx = 0;
-        }
+        if (keys.left) { p.vx = -moveSpeed; p.facing = -1; }
+        else if (keys.right) { p.vx = moveSpeed; p.facing = 1; }
+        else { p.vx *= 0.78; if (Math.abs(p.vx) < 0.2) p.vx = 0; }
 
         if (keys.jump && p.onGround) {
           p.vy = jumpPower;
@@ -1932,12 +2383,10 @@
       p.vy += gravity;
       if (p.vy > 14) p.vy = 14;
 
-      // Horizontal Move & Platform Side Collision
       p.x += p.vx;
       if (p.x < 10) p.x = 10;
       if (p.x > gameState.levelWidth - p.w - 10) p.x = gameState.levelWidth - p.w - 10;
 
-      // Vertical Move & Platform Landing
       p.y += p.vy;
       p.onGround = false;
 
@@ -1949,87 +2398,83 @@
           p.y + p.h - p.vy <= plat.y + 16 &&
           p.vy >= 0
         ) {
-          p.y = plat.y - p.h;
+          p.y = plat.y - p.h + 1;
           p.vy = 0;
           p.onGround = true;
-          // Save safe checkpoint on stable ground
           if (p.dizzyTimer === 0 && p.x > plat.x + 24 && p.x < plat.x + plat.w - 54) {
             p.safeX = p.x;
-            p.safeY = plat.y - p.h - 4;
+            p.safeY = plat.y - p.h + 1;
           }
         }
       }
 
-      // Check Pit Fall
       if (p.y > virtualHeight + 60) {
         audio.sfxWrong();
         gameState.lives--;
         audio.setUrgentTempo(gameState.lives === 1);
         updateHUD();
-
         if (gameState.lives <= 0) {
           triggerGameOver();
           return;
         } else {
           showToast('Jatuh ke jurang! -1 Nyawa');
-          p.x = p.safeX;
-          p.y = p.safeY;
-          p.vx = 0;
-          p.vy = 0;
-          p.dizzyTimer = 30;
+          p.x = p.safeX; p.y = p.safeY; p.vx = 0; p.vy = 0; p.dizzyTimer = 30;
         }
       }
 
-      // Patrol Enemies (NON-LETHAL: knocks player back & dizzies, NEVER reduces lives!)
       for (const enemy of gameState.enemies) {
         enemy.x += enemy.speed * enemy.dir;
-        if (enemy.x <= enemy.minX) {
-          enemy.x = enemy.minX;
-          enemy.dir = 1;
-        } else if (enemy.x >= enemy.maxX) {
-          enemy.x = enemy.maxX;
-          enemy.dir = -1;
-        }
+        if (enemy.x <= enemy.minX) { enemy.x = enemy.minX; enemy.dir = 1; }
+        else if (enemy.x >= enemy.maxX) { enemy.x = enemy.maxX; enemy.dir = -1; }
 
-        // AABB check with player
         if (
           p.dizzyTimer === 0 &&
-          p.x + p.w - 6 > enemy.x &&
-          p.x + 6 < enemy.x + 36 &&
-          p.y + p.h - 4 > enemy.y &&
-          p.y + 6 < enemy.y + 32
+          p.x + p.w - 6 > enemy.x && p.x + 6 < enemy.x + 36 &&
+          p.y + p.h - 4 > enemy.y && p.y + 6 < enemy.y + 32
         ) {
           audio.sfxEnemyBounce();
           const pushDir = p.x + p.w / 2 < enemy.x + 18 ? -1 : 1;
           p.vx = pushDir * 9.5;
           p.vy = -7.5;
           p.onGround = false;
-          p.dizzyTimer = 48; // ~0.8 seconds dizzy state
+          p.dizzyTimer = 48;
           spawnFloatingParticles(p.x + p.w / 2, p.y + p.h / 2, '#F1C40F', 10);
           showToast('Terpental musuh! Nyawa aman!');
         }
       }
 
-      // Question Blocks ('?') Collision
       for (const block of gameState.blocks) {
         if (block.solved) continue;
-        if (
-          p.x + p.w > block.x &&
-          p.x < block.x + 42 &&
-          p.y + p.h > block.y &&
-          p.y < block.y + 42
-        ) {
+        if (p.x + p.w > block.x && p.x < block.x + 42 && p.y + p.h > block.y && p.y < block.y + 42) {
           openQuizModal(block);
           return;
         }
       }
 
-      // Finish Flag Check
+      if (gameState.boss && !gameState.boss.defeated) {
+        const b = gameState.boss;
+        if (p.x + p.w > b.x - 16 && p.x < b.x + 62 && p.y + p.h > b.y - 10 && p.y < b.y + 56) {
+          const unsolvedSeals = gameState.blocks.filter(bl => !bl.solved).length;
+          if (unsolvedSeals > 0) {
+            showToast(`Aktifkan ${unsolvedSeals} segel dulu sebelum melawan ${b.name}!`);
+            p.x = b.x - p.w - 22;
+            p.vx = -4;
+            return;
+          }
+          triggerBossBattle();
+          return;
+        }
+      }
+
       if (p.x + p.w >= gameState.flagX - 10 && p.x <= gameState.flagX + 35) {
         const unsolvedLeft = gameState.blocks.filter(b => !b.solved).length;
         if (unsolvedLeft > 0) {
-          showToast(`Masih ada ${unsolvedLeft} kotak soal (?) belum dijawab!`);
+          showToast(`Masih ada ${unsolvedLeft} segel belum diaktifkan!`);
           p.x = gameState.flagX - p.w - 14;
+          p.vx = -4;
+        } else if (gameState.boss && !gameState.boss.defeated) {
+          showToast(`Kalahkan ${gameState.boss.name} terlebih dahulu!`);
+          p.x = gameState.boss.x - p.w - 18;
           p.vx = -4;
         } else {
           handleLevelComplete();
@@ -2037,26 +2482,67 @@
         }
       }
 
-      // Smooth Camera Follow using virtualWidth
       const targetCamX = p.x - virtualWidth * 0.32;
       gameState.camX += (targetCamX - gameState.camX) * 0.12;
       if (gameState.camX < 0) gameState.camX = 0;
       const maxCam = Math.max(0, gameState.levelWidth - virtualWidth);
       if (gameState.camX > maxCam) gameState.camX = maxCam;
 
-      // Update particles
-      gameState.particles.forEach(pt => {
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        pt.vy += 0.25;
-        pt.life--;
-      });
+      gameState.particles.forEach(pt => { pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.25; pt.life--; });
       gameState.particles = gameState.particles.filter(pt => pt.life > 0);
     }
 
     /*************************************************************************
-     * 6. 15-SECOND QUIZ CHALLENGE LOGIC
+     * 6. QUIZ CHALLENGE & 3-WAVE BOSS BATTLE LOGIC
      *************************************************************************/
+    function openCurrentBossWave() {
+      const boss = gameState.boss;
+      const wave = boss.waves[boss.waveIndex];
+      const bossQuizTarget = {
+        index: gameState.blocks.length + boss.waveIndex,
+        x: boss.x,
+        y: boss.y,
+        solved: false,
+        wasCorrect: false,
+        isBoss: true,
+        label: `⚔️ ${boss.name.toUpperCase()} (${boss.waveIndex + 1}/${boss.waves.length})`,
+        questionData: wave
+      };
+      openQuizModal(bossQuizTarget);
+    }
+
+    function triggerBossBattle() {
+      const boss = gameState.boss;
+      const levelDef = LEVELS[gameState.currentLevelIdx] || LEVELS[0];
+      audio.sfxBlockHit();
+
+      if (!boss.talked) {
+        boss.talked = true;
+        openStoryModal({
+          slides: [
+            {
+              speaker: `${boss.type === 'knight' ? '🛡️' : '👹'} ${boss.name.toUpperCase()}`,
+              title: `${levelDef.chapterTag} — PERTARUNGAN PENJAGA`,
+              portrait: boss.type === 'knight' ? '🛡️' : '👹',
+              pitch: 290,
+              text: boss.dialogue
+            },
+            {
+              speaker: '⚡ PETUNJUK PERTARUNGAN',
+              title: `Kalahkan ${boss.name}`,
+              portrait: '⚡',
+              pitch: 680,
+              text: `Jawab <b>${boss.waves.length} gelombang soal</b> dengan benar untuk mengalahkan <b>${boss.name}</b>!`
+            }
+          ],
+          finalBtnText: '⚔️ MULAI PERTARUNGAN!',
+          onContinue: () => openCurrentBossWave()
+        });
+      } else {
+        openCurrentBossWave();
+      }
+    }
+
     function openQuizModal(block) {
       gameState.mode = 'quiz';
       gameState.activeBlock = block;
@@ -2071,7 +2557,7 @@
       card.classList.remove('shake-card');
       feedback.classList.add('hidden');
 
-      document.getElementById('quiz-badge').textContent = `TANTANGAN #${block.index + 1}`;
+      document.getElementById('quiz-badge').textContent = block.label || `SEGEL PENGETAHUAN #${block.index + 1}`;
       document.getElementById('quiz-question-text').textContent = block.questionData.question;
 
       const labels = ['A', 'B', 'C', 'D'];
@@ -2084,7 +2570,6 @@
         optionsGrid.appendChild(btn);
       });
 
-      // Start 15-second countdown
       gameState.quizTimeLeft = 15.0;
       updateQuizTimerUI();
       modal.classList.remove('hidden');
@@ -2096,10 +2581,9 @@
           gameState.quizTimeLeft = 0;
           updateQuizTimerUI();
           clearInterval(gameState.quizInterval);
-          submitQuizAnswer(-1); // Timeout!
+          submitQuizAnswer(-1);
           return;
         }
-        // Ticking sound in last 5 seconds
         if (Math.abs(gameState.quizTimeLeft - Math.round(gameState.quizTimeLeft)) < 0.06 && gameState.quizTimeLeft <= 5) {
           audio.sfxTick();
         }
@@ -2115,18 +2599,9 @@
       document.getElementById('quiz-timer-text').textContent = `${secs}s`;
 
       bar.style.width = `${pct}%`;
-      if (secs > 7) {
-        bar.style.backgroundColor = '#2ECC71';
-        label.style.color = '#1E8449';
-        label.classList.remove('timer-urgent');
-      } else if (secs > 3) {
-        bar.style.backgroundColor = '#F1C40F';
-        label.style.color = '#B9770E';
-        label.classList.remove('timer-urgent');
-      } else {
-        bar.style.backgroundColor = '#E74C3C';
-        label.classList.add('timer-urgent');
-      }
+      if (secs > 7) { bar.style.backgroundColor = '#2ECC71'; label.style.color = '#1E8449'; label.classList.remove('timer-urgent'); }
+      else if (secs > 3) { bar.style.backgroundColor = '#F1C40F'; label.style.color = '#B9770E'; label.classList.remove('timer-urgent'); }
+      else { bar.style.backgroundColor = '#E74C3C'; label.classList.add('timer-urgent'); }
     }
 
     function submitQuizAnswer(selectedIndex) {
@@ -2153,24 +2628,63 @@
       if (isCorrect) {
         audio.sfxCorrect();
         gameState.correctCount++;
-        gameState.score += 100;
-        gameState.sessionCoins += 100;
-        saveData.coins += 100;
+        const reward = block.isBoss ? 150 : 100;
+        gameState.score += reward;
+        gameState.sessionCoins += reward;
+        saveData.coins += reward;
         persistSaveData();
-
-        feedback.textContent = 'BENAR! +100 KOIN & +100 SKOR!';
-        feedback.style.background = '#D4EFDF';
-        feedback.style.color = '#145A32';
-        feedback.style.border = '2px solid #1E8449';
-        feedback.classList.remove('hidden');
-
-        spawnFloatingParticles(block.x + 21, block.y, '#F1C40F', 18);
         updateHUD();
 
-        setTimeout(() => {
-          document.getElementById('modal-quiz').classList.add('hidden');
-          gameState.mode = 'playing';
-        }, 1050);
+        if (block.isBoss && gameState.boss) {
+          gameState.boss.waveIndex++;
+          gameState.energyBeam = {
+            fromX: gameState.player.x + gameState.player.w,
+            fromY: gameState.player.y + 20,
+            toX: gameState.boss.x + 30,
+            toY: gameState.boss.y + 28,
+            timer: 45
+          };
+          spawnFloatingParticles(gameState.boss.x + 30, gameState.boss.y + 24, '#F1C40F', 24);
+
+          if (gameState.boss.waveIndex < gameState.boss.waves.length) {
+            feedback.textContent = `⚡ SERANGAN KENA! GELOMBANG ${gameState.boss.waveIndex}/${gameState.boss.waves.length} SELESAI! +${reward} KOIN!`;
+            feedback.style.background = '#D4EFDF';
+            feedback.style.color = '#145A32';
+            feedback.style.border = '2px solid #1E8449';
+            feedback.classList.remove('hidden');
+
+            setTimeout(() => {
+              document.getElementById('modal-quiz').classList.add('hidden');
+              openCurrentBossWave();
+            }, 1200);
+          } else {
+            gameState.boss.defeated = true;
+            feedback.textContent = `💥 ${gameState.boss.name.toUpperCase()} DIKALAHKAN! +${reward} KOIN!`;
+            feedback.style.background = '#D4EFDF';
+            feedback.style.color = '#145A32';
+            feedback.style.border = '2px solid #1E8449';
+            feedback.classList.remove('hidden');
+
+            setTimeout(() => {
+              document.getElementById('modal-quiz').classList.add('hidden');
+              gameState.mode = 'cutscene';
+              gameState.cutsceneDuration = 2700; // 45 detik cutscene kemenangan bos
+              gameState.cutsceneTimer = 2700;
+            }, 1100);
+          }
+        } else {
+          feedback.textContent = `SEGEL AKTIF! +${reward} KOIN & +${reward} SKOR!`;
+          feedback.style.background = '#D4EFDF';
+          feedback.style.color = '#145A32';
+          feedback.style.border = '2px solid #1E8449';
+          feedback.classList.remove('hidden');
+          spawnFloatingParticles(block.x + 21, block.y, '#F1C40F', 18);
+
+          setTimeout(() => {
+            document.getElementById('modal-quiz').classList.add('hidden');
+            gameState.mode = 'playing';
+          }, 1200);
+        }
       } else {
         audio.sfxWrong();
         card.classList.add('shake-card');
@@ -2178,9 +2692,12 @@
         audio.setUrgentTempo(gameState.lives === 1);
         updateHUD();
 
-        feedback.textContent = selectedIndex === -1
-          ? 'WAKTU 15 DETIK HABIS! -1 NYAWA'
-          : 'JAWABAN SALAH! -1 NYAWA';
+        if (block.isBoss) {
+          block.solved = false;
+          gameState.player.x = Math.max(40, gameState.boss.x - 110);
+        }
+
+        feedback.textContent = selectedIndex === -1 ? 'WAKTU 15 DETIK HABIS! -1 NYAWA' : 'JAWABAN SALAH! -1 NYAWA';
         feedback.style.background = '#FADBD8';
         feedback.style.color = '#78281F';
         feedback.style.border = '2px solid #C0392B';
@@ -2188,23 +2705,53 @@
 
         setTimeout(() => {
           document.getElementById('modal-quiz').classList.add('hidden');
-          if (gameState.lives <= 0) {
-            triggerGameOver();
-          } else {
-            gameState.mode = 'playing';
-          }
-        }, 1450);
+          if (gameState.lives <= 0) triggerGameOver();
+          else gameState.mode = 'playing';
+        }, 1400);
       }
     }
 
     /*************************************************************************
-     * 7. LEVEL COMPLETE, GAME OVER & TRUE ENDING SEQUENCE
+     * 7. CHAPTER COMPLETE, ENDING STORY & GAME OVER
      *************************************************************************/
     function handleLevelComplete() {
       gameState.mode = 'result';
       audio.stopBGM();
       audio.sfxFanfare();
 
+      const levelDef = LEVELS[gameState.currentLevelIdx] || LEVELS[0];
+      openStoryModal({
+        slides: [
+          {
+            speaker: `✨ ENDING ${levelDef.chapterTag}`,
+            title: levelDef.name,
+            portrait: '✨',
+            pitch: 660,
+            text: levelDef.endingStory.narration
+          },
+          {
+            speaker: levelDef.endingStory.speaker,
+            title: 'Pesan Penjaga',
+            portrait: '🦅',
+            pitch: 520,
+            text: levelDef.endingStory.quote
+          },
+          {
+            speaker: `📜 NARATOR — ${levelDef.chapterTag}`,
+            title: 'Perjalanan Berlanjut',
+            portrait: '🗺️',
+            pitch: 640,
+            text: levelDef.endingStory.outro
+          }
+        ],
+        finalBtnText: '🏆 LIHAT HASIL CHAPTER',
+        onContinue: () => showChapterResultCard()
+      });
+    }
+
+    function showChapterResultCard() {
+      gameState.mode = 'result';
+      const levelDef = LEVELS[gameState.currentLevelIdx] || LEVELS[0];
       const nextLevelNumber = gameState.currentLevelIdx + 2;
       if (nextLevelNumber <= LEVELS.length && nextLevelNumber > saveData.unlockedLevel) {
         saveData.unlockedLevel = nextLevelNumber;
@@ -2225,42 +2772,34 @@
       btnsBox.innerHTML = '';
 
       if (isFinalLevel) {
-        // TRUE ENDING SCENE!
-        document.getElementById('result-title').textContent = '🎉 TAMAT! TRUE ENDING 🎉';
+        document.getElementById('result-title').textContent = '🎉 TAMAT! KRISTAL GARUDA PULIH 🎉';
         document.getElementById('result-title').style.color = '#D4AC0D';
         document.getElementById('result-subtitle').textContent =
-          'Selamat! Kamu telah menaklukkan seluruh level dan membuka Peti Harta Karun Pengetahuan!';
+          'Selamat! Seluruh Cahaya Pengetahuan telah dipulihkan dan harmoni kembali ke negeri!';
 
         certBox.classList.remove('hidden');
-        document.getElementById('cert-player-name').textContent = saveData.playerName.toUpperCase();
-        const rank = accuracy >= 90 ? 'GRANDMASTER TEKA-TEKI'
-          : accuracy >= 70 ? 'KSATRIA CENDEKIA'
-          : 'PETUALANG PEMBERANI';
+        document.getElementById('cert-player-name').textContent = (saveData.playerName || 'PLAYER 1').toUpperCase();
+        const rank = accuracy >= 90 ? 'GRANDMASTER TEKA-TEKI' : accuracy >= 70 ? 'KSATRIA CENDEKIA' : 'PETUALANG PEMBERANI';
         document.getElementById('cert-rank-badge').textContent = `GELAR: ${rank}`;
         renderEndingArt();
 
         const btnMenu = document.createElement('button');
         btnMenu.className = 'retro-btn btn-gold';
-        btnMenu.style.padding = '14px 18px';
-        btnMenu.style.fontSize = '11px';
+        btnMenu.style.cssText = 'padding:14px 18px; font-size:11px;';
         btnMenu.textContent = '🛒 BELANJA DI TOKO / MENU';
-        btnMenu.onclick = () => {
-          audio.sfxClick();
-          returnToStartScreen();
-        };
+        btnMenu.onclick = () => { audio.sfxClick(); returnToStartScreen(); };
         btnsBox.appendChild(btnMenu);
       } else {
         certBox.classList.add('hidden');
-        document.getElementById('result-title').textContent = `LEVEL ${gameState.currentLevelIdx + 1} SELESAI!`;
+        document.getElementById('result-title').textContent = `ENDING ${levelDef.chapterTag}!`;
         document.getElementById('result-title').style.color = '#1E8449';
         document.getElementById('result-subtitle').textContent =
-          'Luar biasa! Koin sudah masuk ke tabunganmu. Siap lanjut ke level berikutnya?';
+          'Koin telah masuk ke tabunganmu. Siap melanjutkan petualangan ke chapter berikutnya?';
 
         const btnNext = document.createElement('button');
         btnNext.className = 'retro-btn btn-green';
-        btnNext.style.padding = '14px 18px';
-        btnNext.style.fontSize = '11px';
-        btnNext.textContent = `▶ LANJUT LEVEL ${gameState.currentLevelIdx + 2}`;
+        btnNext.style.cssText = 'padding:14px 18px; font-size:11px;';
+        btnNext.textContent = `▶ LANJUT CHAPTER ${gameState.currentLevelIdx + 2}`;
         btnNext.onclick = () => {
           audio.sfxClick();
           triggerIrisTransition(() => startLevel(gameState.currentLevelIdx + 1, false));
@@ -2268,13 +2807,9 @@
 
         const btnMenu = document.createElement('button');
         btnMenu.className = 'retro-btn btn-cream';
-        btnMenu.style.padding = '14px 16px';
-        btnMenu.style.fontSize = '11px';
+        btnMenu.style.cssText = 'padding:14px 16px; font-size:11px;';
         btnMenu.textContent = '🏠 MENU UTAMA';
-        btnMenu.onclick = () => {
-          audio.sfxClick();
-          returnToStartScreen();
-        };
+        btnMenu.onclick = () => { audio.sfxClick(); returnToStartScreen(); };
 
         btnsBox.appendChild(btnNext);
         btnsBox.appendChild(btnMenu);
@@ -2287,8 +2822,6 @@
       const c = document.getElementById('ending-art-canvas');
       const ectx = c.getContext('2d');
       ectx.imageSmoothingEnabled = false;
-
-      // Night celebration sky + fireworks
       ectx.fillStyle = '#1A1A2E';
       ectx.fillRect(0, 0, c.width, c.height);
 
@@ -2303,14 +2836,10 @@
         }
       });
 
-      // Floor
       ectx.fillStyle = '#2ECC71';
       ectx.fillRect(0, 76, c.width, 20);
-
-      // Character & Open Golden Treasure Chest
       drawPixelCharacter(ectx, getActiveCharObj(), 72, 34, 38, 42, 1, 'idle', 0, false);
 
-      // Treasure Chest
       ectx.fillStyle = '#302018';
       ectx.fillRect(140, 46, 44, 30);
       ectx.fillStyle = '#B9770E';
@@ -2344,9 +2873,8 @@
 
       const btnRetry = document.createElement('button');
       btnRetry.className = 'retro-btn btn-red';
-      btnRetry.style.padding = '14px 18px';
-      btnRetry.style.fontSize = '11px';
-      btnRetry.textContent = '↺ COBA LAGI LEVEL INI';
+      btnRetry.style.cssText = 'padding:14px 18px; font-size:11px;';
+      btnRetry.textContent = '↺ COBA LAGI CHAPTER INI';
       btnRetry.onclick = () => {
         audio.sfxClick();
         triggerIrisTransition(() => startLevel(gameState.currentLevelIdx, false));
@@ -2354,13 +2882,9 @@
 
       const btnMenu = document.createElement('button');
       btnMenu.className = 'retro-btn btn-cream';
-      btnMenu.style.padding = '14px 16px';
-      btnMenu.style.fontSize = '11px';
+      btnMenu.style.cssText = 'padding:14px 16px; font-size:11px;';
       btnMenu.textContent = '🏠 MENU UTAMA';
-      btnMenu.onclick = () => {
-        audio.sfxClick();
-        returnToStartScreen();
-      };
+      btnMenu.onclick = () => { audio.sfxClick(); returnToStartScreen(); };
 
       btnsBox.appendChild(btnRetry);
       btnsBox.appendChild(btnMenu);
@@ -2377,51 +2901,47 @@
       ctx.scale(viewScale, viewScale);
 
       if (gameState.mode === 'start') {
-        // Auto-scrolling parallax background on Start Screen
         gameState.camX += 0.75;
         drawThemeBackground(ctx, getActiveThemeObj(), gameState.camX, virtualWidth, virtualHeight, gameState.animFrame);
+      } else if (gameState.mode === 'intro_cutscene') {
+        drawChapterIntroCutscene(ctx, virtualWidth, virtualHeight, gameState.animFrame);
+      } else if (gameState.mode === 'cutscene') {
+        drawBossDefeatCutscene(ctx, virtualWidth, virtualHeight, gameState.animFrame);
       } else {
         const theme = getActiveThemeObj();
         drawThemeBackground(ctx, theme, gameState.camX, virtualWidth, virtualHeight, gameState.animFrame);
 
-        // Platforms
         for (const plat of gameState.platforms) {
           drawPlatform(ctx, plat, theme, gameState.camX, virtualHeight);
         }
 
-        // Finish Flag
         drawFinishFlag(ctx, gameState.flagX, gameState.flagY, gameState.camX, gameState.animFrame);
 
-        // Question Blocks
         for (const block of gameState.blocks) {
           drawQuestionBlock(ctx, block, gameState.camX, gameState.animFrame);
         }
 
-        // Patrol Enemies
+        if (gameState.boss && !gameState.boss.defeated) {
+          drawChapterBoss(ctx, gameState.boss, gameState.camX, gameState.animFrame);
+        }
+
+        if (gameState.energyBeam && gameState.energyBeam.timer > 0) {
+          drawEnergyBeam(ctx, gameState.energyBeam, gameState.camX);
+          gameState.energyBeam.timer--;
+        }
+
         for (const enemy of gameState.enemies) {
           drawEnemy(ctx, enemy, gameState.camX, gameState.animFrame);
         }
 
-        // Player Character
         const p = gameState.player;
         const pState = !p.onGround ? 'jump' : Math.abs(p.vx) > 0.5 ? 'run' : 'idle';
-        // Blink during dizzy frames
         if (p.dizzyTimer === 0 || Math.floor(gameState.animFrame / 3) % 2 === 0) {
           drawPixelCharacter(
-            ctx,
-            getActiveCharObj(),
-            p.x - gameState.camX,
-            p.y,
-            p.w,
-            p.h,
-            p.facing,
-            pState,
-            gameState.animFrame,
-            p.dizzyTimer > 0
+            ctx, getActiveCharObj(), p.x - gameState.camX, p.y, p.w, p.h, p.facing, pState, gameState.animFrame, p.dizzyTimer > 0
           );
         }
 
-        // Particles
         for (const pt of gameState.particles) {
           ctx.fillStyle = pt.color;
           ctx.strokeStyle = '#302018';
@@ -2433,7 +2953,6 @@
 
       ctx.restore();
 
-      // Iris Wipe Transition Overlay
       if (gameState.irisActive) {
         ctx.save();
         ctx.fillStyle = '#140E0B';
@@ -2454,7 +2973,7 @@
     }
 
     /*************************************************************************
-     * 9. UI CONTROLLERS: START SCREEN, SHOP, LEVEL SELECT & QUESTION EDITOR
+     * 9. UI CONTROLLERS: START SCREEN, SHOP, CHAPTER SELECT & QUESTION EDITOR
      *************************************************************************/
     function hideAllOverlays() {
       document.querySelectorAll('.screen-overlay').forEach(el => el.classList.add('hidden'));
@@ -2462,6 +2981,7 @@
 
     function returnToStartScreen() {
       clearInterval(gameState.quizInterval);
+      clearInterval(storyState.timer);
       audio.stopBGM();
       gameState.mode = 'start';
       hideAllOverlays();
@@ -2478,7 +2998,7 @@
       document.getElementById('start-coin-display').textContent = saveData.coins;
       document.getElementById('start-active-char').textContent = charObj.name;
       document.getElementById('start-active-theme').textContent = themeObj.name;
-      document.getElementById('input-player-name').value = saveData.playerName === 'Player 1' ? '' : saveData.playerName;
+      document.getElementById('input-player-name').value = saveData.playerName || '';
 
       const pCanvas = document.getElementById('preview-char-start');
       const pCtx = pCanvas.getContext('2d');
@@ -2487,10 +3007,25 @@
       pCtx.fillRect(0, 0, 56, 44);
       pCtx.fillStyle = themeObj.groundTop;
       pCtx.fillRect(0, 44, 56, 12);
-      drawPixelCharacter(pCtx, charObj, 11, 6, 34, 38, 1, 'idle', 0, false);
+      drawPixelCharacter(pCtx, charObj, 11, 7, 34, 38, 1, 'idle', 0, false);
     }
 
-    // --- SHOP & COLLECTION ---
+    function requirePlayerName() {
+      const inputEl = document.getElementById('input-player-name');
+      const val = inputEl.value.trim();
+      if (!val) {
+        audio.sfxWrong();
+        showToast('Masukkan namamu terlebih dahulu sebelum bermain!');
+        inputEl.focus();
+        inputEl.style.borderColor = '#E74C3C';
+        setTimeout(() => { inputEl.style.borderColor = '#302018'; }, 1200);
+        return false;
+      }
+      saveData.playerName = val;
+      persistSaveData();
+      return true;
+    }
+
     let activeShopTab = 'chars';
 
     function renderShop() {
@@ -2498,10 +3033,8 @@
       const grid = document.getElementById('shop-items-grid');
       grid.innerHTML = '';
 
-      const tabCharBtn = document.getElementById('tab-shop-chars');
-      const tabThemeBtn = document.getElementById('tab-shop-themes');
-      tabCharBtn.className = activeShopTab === 'chars' ? 'retro-btn btn-gold' : 'retro-btn btn-cream';
-      tabThemeBtn.className = activeShopTab === 'themes' ? 'retro-btn btn-gold' : 'retro-btn btn-cream';
+      document.getElementById('tab-shop-chars').className = activeShopTab === 'chars' ? 'retro-btn btn-gold' : 'retro-btn btn-cream';
+      document.getElementById('tab-shop-themes').className = activeShopTab === 'themes' ? 'retro-btn btn-gold' : 'retro-btn btn-cream';
 
       if (activeShopTab === 'chars') {
         CHARACTERS.forEach(char => {
@@ -2515,7 +3048,7 @@
           cPreview.width = 64;
           cPreview.height = 64;
           cPreview.style.cssText = 'background:#AED6F1; border:2px solid #302018; border-radius:8px; margin-bottom:8px;';
-          drawPixelCharacter(cPreview.getContext('2d'), char, 14, 10, 36, 44, 1, 'idle', 0, false);
+          drawPixelCharacter(cPreview.getContext('2d'), char, 14, 11, 36, 44, 1, 'idle', 0, false);
 
           const title = document.createElement('div');
           title.style.cssText = 'font-weight:800; font-size:14px; margin-bottom:4px;';
@@ -2558,7 +3091,7 @@
                 showToast(`Berhasil membeli ${char.name}!`);
               } else {
                 audio.sfxWrong();
-                showToast('Koin belum cukup! Jawab soal untuk dapat koin.');
+                showToast('Koin belum cukup!');
               }
             };
           }
@@ -2634,7 +3167,6 @@
       }
     }
 
-    // --- LEVEL SELECT ---
     function renderLevelSelect() {
       const grid = document.getElementById('level-list-grid');
       grid.innerHTML = '';
@@ -2645,7 +3177,7 @@
         card.innerHTML = `
           <div>
             <div class="font-pixel" style="font-size:11px; color:${unlocked ? '#A83020' : '#7F8C8D'}; margin-bottom:6px;">
-              ${unlocked ? `STAGE ${lvl.id}` : '🔒 TERKUNCI'}
+              ${unlocked ? lvl.chapterTag : '🔒 TERKUNCI'}
             </div>
             <div style="font-weight:800; font-size:15px; margin-bottom:6px;">${lvl.name}</div>
             <p style="font-size:12px; color:#5C3D2E; margin:0 0 12px;">${lvl.desc}</p>
@@ -2654,10 +3186,10 @@
         const btn = document.createElement('button');
         btn.className = unlocked ? 'retro-btn btn-green' : 'retro-btn btn-cream';
         btn.style.cssText = 'width:100%; padding:10px; font-size:10px;';
-        btn.textContent = unlocked ? '▶ MAIN LEVEL' : 'SELESAIKAN LEVEL SEBELUMNYA';
+        btn.textContent = unlocked ? '▶ MAIN CHAPTER' : 'SELESAIKAN CHAPTER SEBELUMNYA';
         btn.disabled = !unlocked;
         btn.onclick = () => {
-          capturePlayerName();
+          if (!requirePlayerName()) return;
           audio.sfxClick();
           triggerIrisTransition(() => startLevel(idx, true));
         };
@@ -2666,12 +3198,21 @@
       });
     }
 
-    // --- QUESTION EDITOR ---
+    let editorChapterIdx = 0;
+
     function renderQuestionEditor() {
+      [0, 1, 2].forEach(idx => {
+        const tabBtn = document.getElementById(`tab-ed-ch-${idx}`);
+        if (tabBtn) tabBtn.className = editorChapterIdx === idx ? 'retro-btn btn-gold' : 'retro-btn btn-cream';
+      });
+      document.getElementById('editor-chapter-label').textContent = `PERTANYAAN UNTUK CHAPTER ${editorChapterIdx + 1}:`;
+
       const list = document.getElementById('editor-q-list');
       list.innerHTML = '';
       const labels = ['A', 'B', 'C', 'D'];
-      saveData.questions.forEach((q, idx) => {
+      const chList = saveData.chapterQuestionsMap[editorChapterIdx] || [];
+
+      chList.forEach((q, idx) => {
         const item = document.createElement('div');
         item.style.cssText = 'background:#FFF; border:2px solid #302018; border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; gap:10px;';
         item.innerHTML = `
@@ -2680,8 +3221,8 @@
             <div style="font-size:12px; color:#1E8449; font-weight:700;">Jawaban Benar: [${labels[q.correct]}] ${q.options[q.correct]}</div>
           </div>
           <div style="display:flex; gap:6px; flex-shrink:0;">
-            <button class="retro-btn btn-gold btn-edit-q" style="padding:7px 9px; font-size:9px;">EDIT</button>
-            <button class="retro-btn btn-red btn-del-q" style="padding:7px 9px; font-size:9px;">HAPUS</button>
+            <button type="button" class="retro-btn btn-gold btn-edit-q" style="padding:7px 9px; font-size:9px;">EDIT</button>
+            <button type="button" class="retro-btn btn-red btn-del-q" style="padding:7px 9px; font-size:9px;">HAPUS</button>
           </div>
         `;
         item.querySelector('.btn-edit-q').onclick = () => {
@@ -2697,13 +3238,14 @@
           document.getElementById('btn-cancel-edit').classList.remove('hidden');
         };
         item.querySelector('.btn-del-q').onclick = () => {
-          if (saveData.questions.length <= 5) {
+          const minNeeded = LEVELS[editorChapterIdx].blocks.length;
+          if (chList.length <= minNeeded) {
             audio.sfxWrong();
-            showToast('Minimal harus tersisa 5 soal di bank soal!');
+            showToast(`Minimal harus tersisa ${minNeeded} soal di Chapter ${editorChapterIdx + 1}!`);
             return;
           }
           audio.sfxClick();
-          saveData.questions.splice(idx, 1);
+          chList.splice(idx, 1);
           persistSaveData();
           renderQuestionEditor();
           showToast('Soal dihapus.');
@@ -2719,16 +3261,25 @@
       document.getElementById('btn-cancel-edit').classList.add('hidden');
     }
 
-    function capturePlayerName() {
-      const val = document.getElementById('input-player-name').value.trim();
-      saveData.playerName = val || 'Player 1';
-      persistSaveData();
-    }
-
     /*************************************************************************
-     * 10. EVENT LISTENERS (KEYBOARD, TOUCH & BUTTONS)
+     * 10. EVENT LISTENERS
      *************************************************************************/
     window.addEventListener('keydown', e => {
+      if (gameState.mode === 'intro_cutscene' && ['Space', 'Enter', 'KeyZ'].includes(e.code)) {
+        e.preventDefault();
+        skipChapterIntroCutscene();
+        return;
+      }
+      if (gameState.mode === 'cutscene' && ['Space', 'Enter', 'KeyZ'].includes(e.code)) {
+        e.preventDefault();
+        finishBossDefeatCutscene();
+        return;
+      }
+      if (gameState.mode === 'story' && ['Space', 'Enter', 'KeyZ'].includes(e.code)) {
+        e.preventDefault();
+        advanceStoryDialogue();
+        return;
+      }
       if (['ArrowLeft', 'KeyA'].includes(e.code)) keys.left = true;
       if (['ArrowRight', 'KeyD'].includes(e.code)) keys.right = true;
       if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) {
@@ -2757,15 +3308,24 @@
     bindTouchButton('touch-right', 'right');
     bindTouchButton('touch-jump', 'jump');
 
-    // Start Screen Buttons
+    document.getElementById('rpg-dialogue-box').onclick = e => { e.stopPropagation(); advanceStoryDialogue(); };
+    document.getElementById('btn-story-continue').onclick = e => { e.stopPropagation(); advanceStoryDialogue(); };
+
+    document.getElementById('btn-quick-swap-default').onclick = () => {
+      audio.sfxClick();
+      saveData.selectedChar = saveData.selectedChar === 'mahasiswi' ? 'mahasiswa' : 'mahasiswi';
+      persistSaveData();
+      refreshStartScreenUI();
+      showToast(`Karakter: ${getActiveCharObj().name}`);
+    };
+
     document.getElementById('btn-start-game').onclick = () => {
-      capturePlayerName();
+      if (!requirePlayerName()) return;
       audio.sfxClick();
       triggerIrisTransition(() => startLevel(0, true));
     };
 
     document.getElementById('btn-open-shop').onclick = () => {
-      capturePlayerName();
       audio.sfxClick();
       renderShop();
       document.getElementById('screen-shop').classList.remove('hidden');
@@ -2774,19 +3334,10 @@
       audio.sfxClick();
       document.getElementById('screen-shop').classList.add('hidden');
     };
-    document.getElementById('tab-shop-chars').onclick = () => {
-      audio.sfxClick();
-      activeShopTab = 'chars';
-      renderShop();
-    };
-    document.getElementById('tab-shop-themes').onclick = () => {
-      audio.sfxClick();
-      activeShopTab = 'themes';
-      renderShop();
-    };
+    document.getElementById('tab-shop-chars').onclick = () => { audio.sfxClick(); activeShopTab = 'chars'; renderShop(); };
+    document.getElementById('tab-shop-themes').onclick = () => { audio.sfxClick(); activeShopTab = 'themes'; renderShop(); };
 
     document.getElementById('btn-open-levels').onclick = () => {
-      capturePlayerName();
       audio.sfxClick();
       renderLevelSelect();
       document.getElementById('screen-levels').classList.remove('hidden');
@@ -2797,27 +3348,31 @@
     };
 
     document.getElementById('btn-open-editor').onclick = () => {
-      capturePlayerName();
       audio.sfxClick();
       resetQuestionForm();
       renderQuestionEditor();
       document.getElementById('screen-editor').classList.remove('hidden');
     };
+    [0, 1, 2].forEach(idx => {
+      document.getElementById(`tab-ed-ch-${idx}`).onclick = () => {
+        audio.sfxClick();
+        editorChapterIdx = idx;
+        resetQuestionForm();
+        renderQuestionEditor();
+      };
+    });
     document.getElementById('btn-close-editor').onclick = () => {
       audio.sfxClick();
       document.getElementById('screen-editor').classList.add('hidden');
     };
-    document.getElementById('btn-cancel-edit').onclick = () => {
-      audio.sfxClick();
-      resetQuestionForm();
-    };
+    document.getElementById('btn-cancel-edit').onclick = () => { audio.sfxClick(); resetQuestionForm(); };
     document.getElementById('btn-reset-questions').onclick = () => {
       audio.sfxClick();
-      saveData.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      saveData.chapterQuestionsMap[editorChapterIdx] = JSON.parse(JSON.stringify(LEVELS[editorChapterIdx].chapterQuestions));
       persistSaveData();
       resetQuestionForm();
       renderQuestionEditor();
-      showToast('Bank soal dikembalikan ke bawaan!');
+      showToast(`Soal Chapter ${editorChapterIdx + 1} direset!`);
     };
     document.getElementById('question-form').onsubmit = e => {
       e.preventDefault();
@@ -2832,11 +3387,12 @@
         ],
         correct: parseInt(document.getElementById('q-correct').value, 10)
       };
+      const chList = saveData.chapterQuestionsMap[editorChapterIdx];
       if (idx >= 0) {
-        saveData.questions[idx] = newObj;
+        chList[idx] = newObj;
         showToast('Soal berhasil diperbarui!');
       } else {
-        saveData.questions.push(newObj);
+        chList.push(newObj);
         showToast('Soal baru ditambahkan!');
       }
       audio.sfxCorrect();
@@ -2845,7 +3401,6 @@
       renderQuestionEditor();
     };
 
-    // Sound Toggle Buttons
     function handleToggleSound() {
       const muted = audio.toggleMute();
       const icon = muted ? '🔇' : '🔊';
@@ -2855,7 +3410,6 @@
     document.getElementById('btn-sound-start').onclick = handleToggleSound;
     document.getElementById('btn-sound-hud').onclick = handleToggleSound;
 
-    // Pause Menu Buttons
     document.getElementById('btn-pause-hud').onclick = () => {
       if (gameState.mode !== 'playing') return;
       audio.sfxClick();
@@ -2872,16 +3426,27 @@
       document.getElementById('modal-pause').classList.add('hidden');
       triggerIrisTransition(() => startLevel(gameState.currentLevelIdx, false));
     };
-    document.getElementById('btn-quit-menu').onclick = () => {
-      audio.sfxClick();
-      returnToStartScreen();
-    };
+    document.getElementById('btn-quit-menu').onclick = () => { audio.sfxClick(); returnToStartScreen(); };
 
-    // Boot Game on Load
-    window.onload = function () {
+    // Boot Game immediately
+    function initPreviewApp() {
+      updateViewportScale();
       refreshStartScreenUI();
-      mainLoop();
-    };
+      if (!initPreviewApp._started) {
+        initPreviewApp._started = true;
+        canvas.addEventListener('click', () => {
+          if (gameState.mode === 'intro_cutscene') skipChapterIntroCutscene();
+          else if (gameState.mode === 'cutscene') finishBossDefeatCutscene();
+        });
+        mainLoop();
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPreviewApp);
+    } else {
+      initPreviewApp();
+    }
   </script>
 </body>
 </html>
